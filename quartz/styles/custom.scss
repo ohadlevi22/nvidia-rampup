@@ -1,0 +1,140 @@
+@use "./base.scss";
+
+/* =====================================================================
+   NVIDIA Networking study-site polish (v1)
+   - Mobile-first reading comfort
+   - Mermaid: no page-body overflow + dark/light contrast safeguards
+   - Callout & landing-page spacing
+   Rich AI images / scroll-animation libraries are intentionally OFF.
+   Progress tracker (.nv-progress / .nv-dashboard) is untouched.
+   ===================================================================== */
+
+/* ---------- Tasteful theme-switch transition ---------- */
+body,
+article,
+.callout,
+pre,
+code {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+/* ---------- Reading typography (mobile-first) ---------- */
+.center article {
+  /* Comfortable measure so lines don't stretch on wide desktops */
+  p,
+  ul,
+  ol,
+  blockquote {
+    max-width: 68ch;
+  }
+
+  /* Let full-width media ignore the prose measure */
+  pre,
+  .table-container,
+  table,
+  img,
+  figure,
+  .mermaid,
+  mjx-container {
+    max-width: 100%;
+  }
+
+  p,
+  li {
+    line-height: 1.7;
+  }
+
+  li {
+    margin-block: 0.28rem;
+  }
+
+  ul,
+  ol {
+    margin-block: 0.7rem;
+  }
+
+  /* Scannable heading rhythm */
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.25;
+  }
+
+  h2 {
+    margin-top: 2.4rem;
+    margin-bottom: 0.85rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--lightgray);
+  }
+
+  h3 {
+    margin-top: 1.8rem;
+    margin-bottom: 0.6rem;
+  }
+
+  pre {
+    margin-block: 1.15rem;
+  }
+}
+
+/* Slightly larger, more comfortable body text on phones */
+@media all and (max-width: 800px) {
+  .center article {
+    p,
+    li {
+      font-size: 1.03rem;
+      line-height: 1.68;
+    }
+  }
+}
+
+/* ---------- Mermaid: keep wide diagrams inside the page ---------- */
+/* Inline diagrams must scroll horizontally, never break the layout.
+   Quartz's client transformer already themes mermaid via CSS vars and
+   provides an expand/pan-zoom control; these rules are guards only. */
+pre:has(> code.mermaid) {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+code.mermaid {
+  display: block;
+  overflow-x: auto;
+
+  svg {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* Contrast safeguard: keep edge labels legible over lines in BOTH themes
+   (edgeLabelBackground defaults to a translucent highlight). */
+code.mermaid {
+  .edgeLabel,
+  .edgeLabel p,
+  .edgeLabel rect {
+    background-color: var(--light) !important;
+    fill: var(--light) !important;
+    color: var(--darkgray) !important;
+  }
+
+  .nodeLabel,
+  .cluster-label,
+  span.nodeLabel {
+    color: var(--darkgray);
+  }
+}
+
+/* ---------- Callouts: consistent rhythm (all types already styled) ---------- */
+.center article .callout {
+  margin-block: 1.25rem;
+}
+
+/* ---------- Landing page: dashboard + MOC separation ---------- */
+.nv-dashboard {
+  margin-bottom: 2rem;
+}

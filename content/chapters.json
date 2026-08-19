@@ -1,0 +1,23 @@
+[
+  { "slug": "00---Big-Picture---The-AI-Networking-Ecosystem", "title": "Big Picture — The AI Networking Ecosystem", "group": "Orientation", "order": 1 },
+  { "slug": "Study-Guidelines--and--Roadmap", "title": "Study Guidelines & Roadmap", "group": "Orientation", "order": 2 },
+  { "slug": "Networking-Diagnostics-Glossary", "title": "Networking Diagnostics Glossary", "group": "Orientation", "order": 3 },
+  { "slug": "Diagrams--and--Visual-Maps", "title": "Diagrams & Visual Maps", "group": "Orientation", "order": 4 },
+  { "slug": "B1---How-a-Chip-Gets-Built", "title": "B1 · How a Chip Gets Built", "group": "Business & Ecosystem", "order": 5 },
+  { "slug": "B2---From-Chip-to-Rack-to-Cluster", "title": "B2 · From Chip to Rack to Cluster", "group": "Business & Ecosystem", "order": 6 },
+  { "slug": "B3---The-Players-and-the-Supply-Chain-Map", "title": "B3 · The Players and the Supply-Chain Map", "group": "Business & Ecosystem", "order": 7 },
+  { "slug": "B4---The-Competitive-and-Protocol-War", "title": "B4 · The Competitive and Protocol War", "group": "Business & Ecosystem", "order": 8 },
+  { "slug": "B5---The-Customers-Are-the-Threat", "title": "B5 · The Customers Are the Threat", "group": "Business & Ecosystem", "order": 9 },
+  { "slug": "B6---Why-It-Holds---the-CUDA-Moat", "title": "B6 · Why It Holds — the CUDA Moat", "group": "Business & Ecosystem", "order": 10 },
+  { "slug": "C1---The-Fabric-Map", "title": "C1 · The Fabric Map", "group": "Clusters", "order": 11 },
+  { "slug": "C2---Data-Movement-and-RDMA", "title": "C2 · Data Movement & RDMA", "group": "Clusters", "order": 12 },
+  { "slug": "C3---Fabric-Behavior-Under-Load", "title": "C3 · Fabric Behavior Under Load", "group": "Clusters", "order": 13 },
+  { "slug": "C4---Physical-Layer-and-Sideband", "title": "C4 · Physical Layer & Sideband", "group": "Clusters", "order": 14 },
+  { "slug": "C5---Linux-as-the-Debug-Surface", "title": "C5 · Linux as the Debug Surface", "group": "Clusters", "order": 15 },
+  { "slug": "C6---Python-as-a-Systems-Language", "title": "C6 · Python as a Systems Language", "group": "Clusters", "order": 16 },
+  { "slug": "C7---The-Actual-Toolchain", "title": "C7 · The Actual Toolchain", "group": "Clusters", "order": 17 },
+  { "slug": "C8---Positioning", "title": "C8 · Positioning", "group": "Clusters", "order": 18 },
+  { "slug": "D1---Rail-Optimized-Topology-(Fat-Tree-vs-Dragonfly)", "title": "D1 · Rail-Optimized Topology (Fat-Tree vs Dragonfly)", "group": "Deep Dives", "order": 19 },
+  { "slug": "D2---CUDA-to-Fabric---A-Training-Step-on-the-Wire", "title": "D2 · CUDA to Fabric — A Training Step on the Wire", "group": "Deep Dives", "order": 20 },
+  { "slug": "D3---Power-and-Cooling-as-Network-Constraints", "title": "D3 · Power and Cooling as Network Constraints", "group": "Deep Dives", "order": 21 }
+]
