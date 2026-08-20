@@ -1,40 +1,47 @@
-const STORAGE_KEY = "nv-networking-progress"
-const GROUP_ORDER = ["Orientation", "Business & Ecosystem", "Clusters", "Deep Dives"]
+const DASHBOARD_STORAGE_KEY = "nv-networking-progress"
+const DASHBOARD_GROUP_ORDER = [
+  "Start Here",
+  "Business Core",
+  "Technical Track",
+  "Deep Dives",
+  "Interview Prep",
+  "Finish",
+]
 
 type Chapter = { slug: string; title: string; group: string; order: number }
-type ProgressMap = Record<string, boolean>
+type DashboardProgressMap = Record<string, boolean>
 
-function readProgress(): ProgressMap {
+function readDashboardProgress(): DashboardProgressMap {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(DASHBOARD_STORAGE_KEY)
     if (!raw) return {}
     const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === "object" ? (parsed as ProgressMap) : {}
+    return parsed && typeof parsed === "object" ? (parsed as DashboardProgressMap) : {}
   } catch {
     return {}
   }
 }
 
-function writeProgress(map: ProgressMap) {
+function writeDashboardProgress(map: DashboardProgressMap) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(map))
+    localStorage.setItem(DASHBOARD_STORAGE_KEY, JSON.stringify(map))
   } catch {
     /* ignore */
   }
 }
 
-function setDone(slug: string, done: boolean) {
-  const map = readProgress()
+function setDashboardDone(slug: string, done: boolean) {
+  const map = readDashboardProgress()
   if (done) {
     map[slug] = true
   } else {
     delete map[slug]
   }
-  writeProgress(map)
+  writeDashboardProgress(map)
   window.dispatchEvent(new CustomEvent("nv-progress-changed", { detail: { slug, done } }))
 }
 
-function el(tag: string, className?: string, text?: string): HTMLElement {
+function dashboardEl(tag: string, className?: string, text?: string): HTMLElement {
   const node = document.createElement(tag)
   if (className) node.className = className
   if (text !== undefined) node.textContent = text
@@ -53,30 +60,32 @@ async function fetchChapters(): Promise<Chapter[]> {
   return []
 }
 
-function buildBar(done: number, total: number): HTMLElement {
-  const wrap = el("div", "nv-bar")
-  const fill = el("div", "nv-bar-fill")
+function buildDashboardBar(done: number, total: number): HTMLElement {
+  const wrap = dashboardEl("div", "nv-bar")
+  const fill = dashboardEl("div", "nv-bar-fill")
   const pct = total > 0 ? Math.round((done / total) * 100) : 0
   fill.style.width = pct + "%"
   wrap.appendChild(fill)
   return wrap
 }
 
-function render(mount: HTMLElement, chapters: Chapter[]) {
-  const progress = readProgress()
+function renderDashboard(mount: HTMLElement, chapters: Chapter[]) {
+  const progress = readDashboardProgress()
   mount.textContent = ""
 
   const sorted = [...chapters].sort((a, b) => a.order - b.order)
   const total = sorted.length
   const doneCount = sorted.filter((c) => progress[c.slug]).length
 
-  const root = el("div", "nv-dashboard-inner")
+  const root = dashboardEl("div", "nv-dashboard-inner")
 
   // overall
-  const overall = el("div", "nv-overall")
-  overall.appendChild(el("h3", "nv-dashboard-title", "Study Coverage"))
-  overall.appendChild(el("div", "nv-overall-count", `${doneCount} / ${total} chapters done`))
-  overall.appendChild(buildBar(doneCount, total))
+  const overall = dashboardEl("div", "nv-overall")
+  overall.appendChild(dashboardEl("h3", "nv-dashboard-title", "Ramp-up progress"))
+  overall.appendChild(
+    dashboardEl("div", "nv-overall-count", `${doneCount} / ${total} chapters complete`),
+  )
+  overall.appendChild(buildDashboardBar(doneCount, total))
   root.appendChild(overall)
 
   // groups
@@ -86,34 +95,34 @@ function render(mount: HTMLElement, chapters: Chapter[]) {
     groups.get(c.group)!.push(c)
   }
   const orderedGroups = [
-    ...GROUP_ORDER.filter((g) => groups.has(g)),
-    ...[...groups.keys()].filter((g) => !GROUP_ORDER.includes(g)),
+    ...DASHBOARD_GROUP_ORDER.filter((g) => groups.has(g)),
+    ...[...groups.keys()].filter((g) => !DASHBOARD_GROUP_ORDER.includes(g)),
   ]
 
   for (const groupName of orderedGroups) {
     const items = groups.get(groupName)!
     const gDone = items.filter((c) => progress[c.slug]).length
 
-    const details = el("details", "nv-group") as HTMLDetailsElement
+    const details = dashboardEl("details", "nv-group") as HTMLDetailsElement
     details.open = true
 
-    const summary = el("summary", "nv-group-summary")
-    summary.appendChild(el("span", "nv-group-name", groupName))
-    summary.appendChild(el("span", "nv-group-count", `${gDone}/${items.length}`))
+    const summary = dashboardEl("summary", "nv-group-summary")
+    summary.appendChild(dashboardEl("span", "nv-group-name", groupName))
+    summary.appendChild(dashboardEl("span", "nv-group-count", `${gDone}/${items.length}`))
     details.appendChild(summary)
 
-    details.appendChild(buildBar(gDone, items.length))
+    details.appendChild(buildDashboardBar(gDone, items.length))
 
-    const list = el("ul", "nv-checklist")
+    const list = dashboardEl("ul", "nv-checklist")
     for (const c of items) {
-      const row = el("li", "nv-check-row")
+      const row = dashboardEl("li", "nv-check-row")
 
       const cb = document.createElement("input")
       cb.type = "checkbox"
       cb.className = "nv-check"
       cb.checked = !!progress[c.slug]
       cb.id = "nv-check-" + c.slug
-      cb.addEventListener("change", () => setDone(c.slug, cb.checked))
+      cb.addEventListener("change", () => setDashboardDone(c.slug, cb.checked))
 
       const link = document.createElement("a")
       link.className = "nv-check-link"
@@ -136,9 +145,9 @@ document.addEventListener("nav", async () => {
   if (!mount) return
 
   const chapters = await fetchChapters()
-  render(mount, chapters)
+  renderDashboard(mount, chapters)
 
-  const onChange = () => render(mount, chapters)
+  const onChange = () => renderDashboard(mount, chapters)
   window.addEventListener("nv-progress-changed", onChange)
   window.addCleanup(() => window.removeEventListener("nv-progress-changed", onChange))
 })

@@ -2,74 +2,76 @@
 title: "Study Guidelines & Roadmap"
 tags:
   - nvidia
+  - business
   - networking
-  - diagnostics
   - study-plan
-  - interview-prep
+last_validated: 2026-08-20
 ---
+
 # Study Guidelines & Roadmap
 
-Part of [[00 - Networking Diagnostics MOC]].
+Part of [[00 - Networking Diagnostics MOC]]. This curriculum is optimized for **recall, explanation, and judgment**, not page completion.
 
-## The one rule
-You are not preparing to *recognize* answers; you are preparing to *produce* them cold. The interview is "here's a broken system, debug it," not multiple choice. So the study loop is:
+## The study loop
 
-1. **Read** the cluster note to build the model.
-2. **Close it.** Answer the cluster's self-test questions out loud, as if to an interviewer, with no notes.
-3. **Sketch.** If a question says "draw" or "trace," physically draw it. If you can't draw it, you don't know it.
-4. **Mark** `[x]` in the source prep map only when step 2 was clean.
-5. **Re-test cold** 2–3 days later. Spaced repetition beats re-reading.
+1. **Preview:** read the chapter's questions first.
+2. **Learn:** read once and redraw its main diagram.
+3. **Close it:** answer aloud without notes.
+4. **Explain a mechanism:** replace “it is faster” with why, where, and under which constraint.
+5. **Check the source:** for any number, roadmap, customer claim, or regulation, verify the date and source class in [[Sources & Freshness]].
+6. **Retest:** return 2–3 days later. Mark done only after cold recall.
 
-## Your starting position (leverage it)
-- **BSc embedded + networking** → C4 (Physical Layer) is your moat. Most Python-strong candidates can't touch SerDes, BER, PCIe LTSSM. Lean in.
-- **Python-strong** → C6 is home turf; frame it as the *hardware-facing dialect* (ctypes, struct, mmap of BARs), not web Python.
-- **Backend/systems TL** → you already think in latency budgets, telemetry, tail latency. Map your Deeper Dive experience into their vocabulary (see [[C8 - Positioning]]).
+## Recommended 3-week business path
 
-## Time budget (~36h core, spread over ~3 weeks)
-```mermaid
-gantt
-    title Suggested 3-week ramp
-    dateFormat  X
-    axisFormat  %s
-    section Week 1
-    C1 Fabric Map (2h)        :a1, 0, 2
-    C2 RDMA core (8h)         :a2, 2, 10
-    C5 Linux surface (6h)     :a3, 2, 8
-    section Week 2
-    C3 Under load (6h)        :b1, 10, 16
-    C7 Toolchain (4h)         :b2, 16, 20
-    C4 Physical layer (5h)    :b3, 20, 25
-    section Week 3
-    C6 Python (5h, spread)    :c1, 0, 25
-    C8 Positioning + stories  :c2, 22, 28
-```
+| Week              | Chapters                            | Output                                                   |
+| ----------------- | ----------------------------------- | -------------------------------------------------------- |
+| **1 · Model**     | B0, Big Picture, B1, B2             | A five-minute platform explanation and chip→rack drawing |
+| **2 · Ecosystem** | B3, B6, B4, B5                      | Supply map plus moat/competition debate                  |
+| **3 · Judgment**  | B7, selected technical chapters, E1 | Balanced thesis, scorecard, and 15-minute capstone       |
 
-## Weaving in the business layer & deep dives
-- **Business & ecosystem layer (B1→B6)** — treat as low-effort context, read early (before or alongside the Big Picture). Don't self-test it to Tier 3; it exists to give the technical clusters a market/supply-chain frame, and to arm you for "why does this role exist / where does NVIDIA make its money" conversation.
-- **Deep dives (D1–D3)** — second-pass material. Do the first read of the relevant cluster, self-test it, *then* come back for mechanism-level depth. [[D2 - CUDA to Fabric - A Training Step on the Wire]] is the **capstone synthesis** — attempt it only once C2/C3 feel solid; being able to trace one training step from CUDA down to the wire and back is a Tier 3 demonstration.
-- **Appended `## Deep dive` sections** inside C1 (DPU/DOCA), C2 (RDMA verbs + Subnet Manager), C3 (congestion internals + NCCL), C4 (optics failure modes), and C7 (telemetry & counters) — read these on the **second pass** through each cluster, to push from Tier 2 toward Tier 3 on your differentiators.
+Budget **14–18 hours** for the business core. Add **20–30 hours** for C1–C7 and selected deep dives.
 
 ## Self-test tiers
-Grade each answer honestly:
-- **Tier 1 — Definition.** "What is DCQCN?" You can state it. *Table stakes.*
-- **Tier 2 — Mechanism.** "*How* does DCQCN's control loop react, and how fast?" You can explain the causal chain. *This is where senior lives.*
-- **Tier 3 — Judgment.** "Your DCQCN tuning made p99 worse. What did you change and why?" You have an opinion and a tradeoff. *This is what gets the offer.*
 
-Aim for Tier 2 everywhere, Tier 3 in C2/C3/C4 (your differentiators).
+- **Tier 1 — Definition:** “What is NVLink?” You can state it.
+- **Tier 2 — Mechanism:** “Why does scale-up improve workload economics?” You can trace the causal chain.
+- **Tier 3 — Judgment:** “When could an open alternative win?” You can state tradeoffs, evidence, and what would change your mind.
 
-## Story bank (start day one — see [[C8 - Positioning]])
-Collect as you study; you'll pattern-match your own history onto their problems:
-- [ ] A performance-debugging story (with numbers)
-- [ ] A root-cause-under-pressure story
-- [ ] A tool-I-built-that-others-adopted story
-- [ ] A cross-team-friction story
-- [ ] A real-failure-with-a-lesson story
+For business familiarity, reach Tier 2 everywhere and Tier 3 in business model, moat, competition, and risks. For the diagnostics role, add Tier 3 in RDMA, congestion, physical layer, and isolation methodology.
 
-## Red flags in your own answers
-- "It's slower" without a **mechanism** → Tier 1 fail.
-- Naming a tool without knowing **which field matters** → looks rehearsed.
-- Blaming "the network" without an **ordered isolation plan** → junior tell.
-- No **numbers** when describing your own past work → they respect numbers.
+## Two notebooks, even if they are one file
 
-## Related
-[[00 - Networking Diagnostics MOC]] · [[Networking Diagnostics Glossary]] · [[Diagrams & Visual Maps]]
+Maintain two sections:
+
+### Durable model
+
+Architecture, value chain, customer problem, competitive mechanism, and diagnostic reasoning. These change slowly.
+
+### Current facts
+
+Revenue, margin, product status, specifications, customer mix, regulations, and named partnerships. Every entry needs an **as-of date** and a source. Update this section after filings; do not rewrite the durable model every quarter.
+
+## Anti-patterns
+
+- Memorizing a product list without a customer problem.
+- Treating NVIDIA marketing as neutral benchmarking.
+- Calling every Data Center dollar “GPU revenue.”
+- Guessing customer identities behind unnamed concentration figures.
+- Treating a purchase announcement as installed, utilized capacity.
+- Saying RDMA “requires zero packet loss”; reliable transports can recover loss, though loss can be extremely expensive.
+- Blaming “the network” without separating workload, host, scale-up, scale-out, congestion, and physical layers.
+
+## Final review
+
+Before attempting E1, make sure you can:
+
+- [ ] Explain what NVIDIA sells at six layers.
+- [ ] Distinguish reportable segments from market-platform and product disclosures.
+- [ ] Draw the supply and channel map.
+- [ ] Explain the software and co-design moat without saying “lock-in” as the whole answer.
+- [ ] Compare GPU, custom accelerator, and open-interconnect strategies fairly.
+- [ ] Name the deployment constraints between an order and useful capacity.
+- [ ] Give a bull case, bear case, disconfirming evidence, and scorecard.
+- [ ] Trace one performance problem through technical and business impact.
+
+Then complete [[E1 - Business Familiarity Capstone]].

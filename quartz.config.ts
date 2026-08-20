@@ -8,7 +8,7 @@ import * as Plugin from "./quartz/plugins"
  */
 const config: QuartzConfig = {
   configuration: {
-    pageTitle: "NVIDIA Networking Diagnostics",
+    pageTitle: "NVIDIA Ecosystem Ramp-Up",
     pageTitleSuffix: "",
     enableSPA: true,
     enablePopovers: true,

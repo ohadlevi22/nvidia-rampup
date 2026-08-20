@@ -22,9 +22,7 @@ function writeProgress(map: ProgressMap) {
 }
 
 function emitChanged(slug: string, done: boolean) {
-  window.dispatchEvent(
-    new CustomEvent("nv-progress-changed", { detail: { slug, done } }),
-  )
+  window.dispatchEvent(new CustomEvent("nv-progress-changed", { detail: { slug, done } }))
 }
 
 function paintButton(btn: HTMLButtonElement, done: boolean) {
@@ -35,9 +33,7 @@ function paintButton(btn: HTMLButtonElement, done: boolean) {
 }
 
 document.addEventListener("nav", () => {
-  const buttons = Array.from(
-    document.getElementsByClassName("nv-progress"),
-  ) as HTMLButtonElement[]
+  const buttons = Array.from(document.getElementsByClassName("nv-progress")) as HTMLButtonElement[]
 
   for (const btn of buttons) {
     const slug = btn.dataset.slug

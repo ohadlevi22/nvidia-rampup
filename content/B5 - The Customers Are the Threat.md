@@ -1,175 +1,139 @@
 ---
-title: "B5 · The Customers Are the Threat"
+title: "B5 · Customers, Concentration & Custom Silicon"
 tags:
   - nvidia
-  - networking
-  - diagnostics
+  - business
+  - customers
   - competition
-  - interview-prep
 budget: ~2h
-priority: strategic
----
-# B5 · The Customers Are the Threat
-
-*Customer concentration and the custom-silicon substitution risk: every one of NVIDIA's five biggest buyers is building its own **ASIC** — Google's TPU, Amazon's Trainium, Meta's MTIA, Microsoft's Maia — plus the ~$20B Groq deal and the circular-financing critique, read both bull and bear.* Part of [[00 - Networking Diagnostics MOC]]. Pairs with [[Diagrams & Visual Maps]].
-
-> [!tip] Why this note exists for you specifically. The rest of the kit explains *how* NVIDIA's machine works. This one explains the biggest threat to it — and the threat isn't a competitor selling against NVIDIA, it's NVIDIA's own largest customers quietly becoming its largest competitors. If you can hold both readings of that at once, you sound like someone who understands the business you'd be joining, not just the silicon.
-
+priority: business-core
+last_validated: 2026-08-20
 ---
 
-## From your world → this world
+# B5 · Customers, Concentration & Custom Silicon
 
-This is **build-vs-buy at the platform layer**, and you have watched it play out over and over. The biggest, highest-volume users of any SaaS eventually build the in-house version — the moment their spend justifies the engineering headcount, the per-unit economics flip and they walk. It is the *exact* same instinct that has you fine-tuning a small in-house model to escape a per-token API bill: below some volume the API is a bargain, above it you own the problem yourself.
+_The original title—“The Customers Are the Threat”—is memorable but too absolute. Customers can simultaneously expand NVIDIA's market, bargain for alternatives, and build internal silicon._ Part of [[00 - Networking Diagnostics MOC]].
 
-Now apply that to NVIDIA. Its five largest customers each spend *tens of billions a year* on GPUs. At that spend, the engineering cost of designing your own chip rounds to zero against the savings — so **every one of them is doing exactly that.** This may be the single most important competitive fact in the entire picture, and it is a build-vs-buy story you already understand in your bones.
+## Three different meanings of “customer”
 
-The second half of the bridge is the tradeoff itself, and it's one you *already make* every time you pick a model:
+NVIDIA distinguishes:
 
-> [!important] GPU-vs-ASIC is the same decision as foundation-model-vs-distilled-small-model.
-> A **GPU** is the general-purpose foundation model: flexible, does anything, expensive per task. A custom **ASIC** (Application-Specific Integrated Circuit — a chip hard-wired for exactly one job) is the distilled, specialized small model: useless at everything *except* the one operation it was forged for, where it is dramatically cheaper and faster. You don't reach for the 400B model to classify sentiment, and Google doesn't reach for a general-purpose GPU to run the one matrix-multiply that is 90% of its transformer workload. Same economics, different substrate.
+- **Direct customers:** the entity NVIDIA invoices, including CSPs, OEMs, ODMs, distributors, system integrators, add-in-board partners, and AI model makers.
+- **Indirect customers:** end users that may buy through those channels, including CSPs, neoclouds, model makers, enterprises, and public-sector entities.
+- **Users and developers:** the people whose workloads create pull, even when they never purchase hardware from NVIDIA.
 
-> **Metaphor.** A GPU is a **Swiss Army knife** — it has a blade, a screwdriver, a corkscrew, scissors; it will get you through almost anything. An ASIC/TPU is a **purpose-forged chef's knife** — worse at *everything* except slicing, where it is decisively, un-competably better. When you're slicing ten thousand times a day, you don't want the Swiss Army knife.
+This distinction prevents a common error: a large invoiced ODM or distributor is not necessarily the company consuming the compute.
 
-Hold those two ideas — *your biggest tenant becomes your biggest competitor*, and *general-purpose knife vs. forged blade* — and the rest of the note is just the who and the how.
+## What the filings actually establish
 
----
+For FY2026, NVIDIA disclosed that:
 
-## 1. Who actually buys (and why concentration is the risk)
+- one unnamed direct customer represented **22%** of total revenue;
+- another unnamed direct customer represented **14%**;
+- some estimated indirect customers individually represented at least 10%; and
+- revenue concentration among a limited number of direct and indirect customers could continue.
 
-NVIDIA's revenue is enormous and **dangerously concentrated** at the top. Six buyer segments, roughly in order of how much money they represent:
+The identities are **not disclosed**. Do not turn market gossip into an SEC fact.
 
-| Segment | Who | What they want | Why they're a risk |
-|---|---|---|---|
-| **Hyperscalers** | Microsoft, Amazon, Google, Meta, Oracle | Fill their own clouds; train their own frontier models | The majority of revenue sits here — and *every one* is building a custom ASIC (§2) |
-| **Neoclouds** | CoreWeave, Nebius, Lambda, Crusoe | Purpose-built GPU clouds; fabric performance *is* the product | Often **part-funded by NVIDIA itself** — the circular-financing loop (§4) |
-| **Frontier labs** | Anthropic, OpenAI, Meta, Google | Train the largest models on 10k–100k+ GPU clusters | Also NVIDIA investees; some now co-designing their own silicon |
-| **Sovereign AI** | National programs — EU, Japan, Korea, India, Gulf, Israel | State-owned compute for strategic autonomy | Politically motivated to *not* depend on one US vendor |
-| **Enterprise** | Via Dell / HPE / Supermicro / Lenovo | In-house training + inference, tighter budgets | Slower-moving, stickier — the *least* threatening segment |
-| **Gaming / ProViz / Automotive** | The legacy business | GeForce, workstation, DRIVE | Small now (Automotive FY26 ~$2.3B ≈ 3% of *one quarter's* DC revenue) |
+In Q1 FY2027, NVIDIA changed its market view. Data Center revenue of $75.2B was split almost evenly between:
 
-> [!note] A **neocloud** (AI-native cloud) is a company whose entire product is renting GPU clusters — no legacy business, no other services, just fabric. Their cluster performance *is* their differentiator, which is why they care about exactly the diagnostics work this team does. **Sovereign AI** is national-scale compute funded by governments for strategic independence — the buyers most motivated, politically, to diversify away from a single American supplier.
+- **Hyperscale:** $37.9B—public clouds and the largest consumer-internet companies.
+- **AI Clouds, Industrial & Enterprise (ACIE):** $37.4B—AI-purpose-built clouds/factories, industries, enterprises, and sovereign customers.
 
-The interview-relevant point: when someone says *"a customer reports X,"* the threat profile depends entirely on *which* customer. A hyperscaler with a mature in-house ASIC program is one dropped contract away from halving an order; a sovereign program is one geopolitical shift away. The concentration at the top is both NVIDIA's revenue engine and its single biggest vulnerability.
+The split shows both concentration and diversification: hyperscalers remain enormous, while half of Data Center demand came from a broader group.
 
----
+## Why large customers build accelerators
 
-## 2. The custom-ASIC threat (the core of the note)
+This is build-versus-buy at infrastructure scale.
 
-An **ASIC** is a chip built for exactly one job. A GPU is general-purpose and can run any workload; a **TPU** (Tensor Processing Unit — Google's in-house AI ASIC) does almost nothing *except* the matrix multiplication at the heart of a neural network. Give up flexibility, win on cost-per-operation. For a hyperscaler running one dominant workload at planetary scale, that trade is obviously worth it.
+| Buy a general platform                                      | Build a purpose-designed stack                                      |
+| ----------------------------------------------------------- | ------------------------------------------------------------------- |
+| Fast access to many workloads, libraries, tools, and talent | Optimize stable, high-volume workloads for cost, power, and control |
+| Roadmap and supply shared across a broad ecosystem          | Roadmap, capacity, and software burden owned internally             |
+| Lower porting and organizational cost                       | Large up-front engineering and ecosystem investment                 |
+| Vendor dependence                                           | Execution and utilization risk                                      |
 
-**Every one of NVIDIA's largest customers is building an alternative to NVIDIA:**
-
-| Buyer | Their chip | Design partner |
-|---|---|---|
-| **Google** | TPU | Broadcom |
-| **Amazon** | Trainium / Inferentia | Marvell, Alchip |
-| **Meta** | **MTIA** (Meta Training and Inference Accelerator) | Broadcom |
-| **Microsoft** | Maia | — (in-house) |
+The important competition is **stack versus stack**, not only GPU versus ASIC. Google couples TPU with its compiler/framework/cloud system; AWS couples Trainium with Neuron, EFA, Nitro, and its cloud; Meta couples MTIA with its own workloads and PyTorch infrastructure; Microsoft couples Maia with Azure. Each can target workloads it understands deeply while continuing to use NVIDIA where flexibility, ecosystem, availability, or time-to-market wins.
 
 ```mermaid
 flowchart TB
-    NV["NVIDIA GPU<br/>(general-purpose<br/>Swiss Army knife)"]:::nv
-    subgraph BUYERS["NVIDIA's five biggest customers — each building its own knife"]
-      G["Google"]:::buyer --> GT["TPU"]:::chip --> GB["Broadcom"]:::partner
-      A["Amazon"]:::buyer --> AT["Trainium /<br/>Inferentia"]:::chip --> AB["Marvell · Alchip"]:::partner
-      M["Meta"]:::buyer --> MT["MTIA"]:::chip --> MB["Broadcom"]:::partner
-      MS["Microsoft"]:::buyer --> MST["Maia"]:::chip --> MSB["in-house"]:::partner
-      GR["Groq"]:::buyer --> GRT["LPU"]:::chip --> GRB["→ NVIDIA<br/>~$20B deal, Dec 2025"]:::deal
-    end
-    NV -.->|"buy today"| BUYERS
-    BUYERS -.->|"substitute tomorrow"| THREAT["ASIC growth may<br/>OUTPACE GPU growth"]:::threat
-    classDef nv fill:#76b900,color:#fff
-    classDef buyer fill:#2b6cb0,color:#fff
-    classDef chip fill:#d69e2e,color:#000
-    classDef partner fill:#4a5568,color:#fff
-    classDef deal fill:#805ad5,color:#fff
-    classDef threat fill:#e53e3e,color:#fff
+    NEED["AI workload"] --> DECIDE{"Stable, huge-volume,<br/>internally controlled?"}
+    DECIDE -->|"No / changing quickly"| PLATFORM["General platform<br/>NVIDIA or another merchant accelerator"]
+    DECIDE -->|"Yes"| CUSTOM["Custom accelerator stack<br/>TPU · Trainium · MTIA · Maia"]
+    PLATFORM --> MIX["Most large operators use a portfolio"]
+    CUSTOM --> MIX
 ```
 
-> [!important] The single most important competitive fact in the whole picture.
-> **ASIC growth may outpace GPU growth.** If the custom-silicon lines from Google, Amazon, Meta, and Microsoft grow faster than NVIDIA's merchant GPU business, then NVIDIA's own best customers are eating its future TAM from the inside. This is *the* number to watch — not AMD's market share, not any single competitor's switch bandwidth. The threat is endogenous.
+“Custom wins” is not the same as “NVIDIA loses.” A customer can expand both: use custom silicon for mature internal workloads and NVIDIA for frontier, external, or rapidly changing workloads. The question is the **share of workload growth and economics**, not whether an alternative exists.
 
-Note the design-partner column: Google, Amazon, and Meta don't build these chips *entirely* alone — they lean on **Broadcom** and **Marvell**, the merchant-silicon houses. That is the same Broadcom that is NVIDIA's most vocal antagonist on the networking side (see [[B4 - The Competitive and Protocol War]]). The ASIC threat and the protocol war are the same companies attacking from two directions.
+## Ecosystem investment and financing: ask, do not insinuate
 
----
+NVIDIA invests in and partners with parts of its customer ecosystem. Two verified 2026 examples:
 
-## 3. The Groq deal — and the "largest ever" correction
+- NVIDIA invested **$2B** in CoreWeave while expanding a relationship around NVIDIA infrastructure and software.
+- NVIDIA announced partnerships with major asset managers intended to mobilize **more than $500B of third-party capital over time** for AI infrastructure.
 
-**Groq** builds the **LPU** (Language Processing Unit — an inference-specialized ASIC, tuned for the token-by-token generation path rather than training). In **December 2025, NVIDIA signed a ~$20B non-exclusive licensing-and-acquihire deal** for Groq's inference assets.
+These relationships deserve analysis, but “circular financing” is a conclusion, not a raw fact. For any arrangement, ask:
 
-Read the move for what it is: NVIDIA *buying its way into* the one part of the ASIC threat it couldn't out-engineer fast enough — inference silicon. Rather than let an LPU ecosystem mature independently, it licensed the technology and absorbed the talent. Non-exclusive, so Groq's IP lives on elsewhere, but the strategic sting is drawn.
+1. Is it equity, debt, a warrant, a capacity agreement, or a purchase commitment?
+2. Is it binding, conditional, or an intention?
+3. Who buys the equipment, and from whom?
+4. Who bears financing, construction, utilization, and residual-value risk?
+5. Is there independent paid demand for the resulting compute?
+6. How is revenue recognized, and is the relationship disclosed as a related-party transaction?
 
-> [!important] Get the "largest" fact right — the primer is stale here.
-> The primer (and older sources) say **Mellanox (~$6.9–7B, closed April 2020) was "NVIDIA's largest acquisition ever."** As of December 2025 that is **no longer true in the way it's usually stated.** The ~$20B Groq deal is **NVIDIA's largest deal on record.** The precise, defensible phrasing:
-> - **Groq (~$20B, Dec 2025)** = NVIDIA's **largest deal on record** (a licensing + acquihire, not a clean corporate acquisition).
-> - **Mellanox (~$7B, 2020)** = NVIDIA's **largest *completed corporate acquisition*.**
->
-> Both statements are true; they just describe different categories. If an interviewer says "Mellanox is their biggest deal," you can correct it precisely — which reads as *current*. [^groq]
+The strongest balanced reading is:
 
-Mellanox is also *why this whole team exists* — it's the acquisition that turned NVIDIA into a networking company (the Yokneam / Ra'anana center of gravity: InfiniBand, Spectrum, BlueField, DOCA). So the ordering matters: the biggest *acquisition* built your future employer's networking business; the biggest *deal* was a defensive move against the ASIC threat this note is about.
+- **Ecosystem-building case:** financing solves a real bottleneck between demand and deployable infrastructure, broadening access and accelerating software adoption.
+- **Risk case:** capital can outrun durable utilization; linked investments and purchases require scrutiny because weak end demand may be hidden by the buildout phase.
 
----
+Do not claim that invested cash automatically returns as NVIDIA revenue. Trace the actual contracts and accounting.
 
-## 4. Circular financing — a real critique, both readings
+## How custom silicon attacks the moat—and where it struggles
 
-Here is the part that makes skeptics call the whole boom a bubble. NVIDIA has invested roughly **$53B across ~170 deals** — into neoclouds, into frontier labs, into the very customers it sells to. The mechanics form a loop:
+Custom stacks have a structural advantage when the owner controls workload, hardware, compiler, framework integration, fleet, and utilization. They struggle when:
 
-```mermaid
-flowchart LR
-    NV["NVIDIA<br/>(cash + GPUs)"]:::nv -->|"1 · invests $"| CUST["Neocloud / lab<br/>(CoreWeave, a frontier lab…)"]:::cust
-    CUST -->|"2 · spends that $<br/>buying GPUs"| ORDER["GPU order"]:::order
-    ORDER -->|"3 · books as"| REV["NVIDIA revenue"]:::rev
-    REV -->|"4 · funds the next<br/>investment"| NV
-    classDef nv fill:#76b900,color:#fff
-    classDef cust fill:#2b6cb0,color:#fff
-    classDef order fill:#d69e2e,color:#000
-    classDef rev fill:#805ad5,color:#fff
-```
+- model architecture changes faster than the silicon roadmap;
+- external customers demand broad compatibility;
+- compiler/library coverage is incomplete;
+- production reliability and fleet tooling lag;
+- volume is too low to amortize design and software cost; or
+- the accelerator is fast but networking, memory, orchestration, or developer experience is weak.
 
-NVIDIA puts money into a neocloud → the neocloud spends that money buying NVIDIA GPUs → that purchase books as NVIDIA revenue → which helps fund the next investment. The dollar goes out and comes back wearing a revenue badge. You must know **both** readings:
+This is the bridge to [[B6 - Why It Holds - the CUDA Moat]]: CUDA is not invulnerable, but a challenger must replace enough of a working system—not merely match matrix-multiply throughput.
 
-> [!note] Bull vs. bear — say both, then pick.
-> **Bull (ecosystem-building):** This is how you bootstrap a brand-new market. Demand for AI compute is real and enormous, but the buyers are young and capital-starved; NVIDIA is de-risking their build-out and seeding an ecosystem that will pay for itself many times over. Every platform company primes its own demand early on.
-> **Bear (vendor financing):** This is a classic late-cycle warning sign — the seller lending customers the money to buy its product, manufacturing revenue that isn't backed by independent end-demand. It flatters growth numbers and hides how much "demand" is really NVIDIA's own balance sheet echoing back at it.
->
-> The honest read: *both are partly true, and which one dominates depends on whether the underlying AI demand is durable.* An interviewer isn't testing which side you pick — they're testing whether you know the loop exists and can argue it from both ends.
+## What to watch
 
-This connects straight back to §1: the **neoclouds** are "often part-funded by NVIDIA itself." That funding *is* this loop. The segment most dependent on NVIDIA's capital is also the segment whose revenue is most entangled with it.
+- Production workload share on custom accelerators, not announcement count.
+- Developer portability: PyTorch, JAX, vLLM, compiler, profiler, and library maturity.
+- Customer concentration in filings.
+- Hyperscale versus ACIE growth.
+- Cost per completed workload and utilization, not only chip price.
+- Whether NVIDIA's networking and software attach remains strong in mixed-accelerator data centers.
+- Financing terms and evidence of independent paid usage.
 
----
+## Answer for yourself
 
-## 5. Why the threat hasn't already won — CUDA (the bridge to B6)
+> [!question] Why are customers both complements and competitors?
+> Their spending, workloads, and clouds expand NVIDIA's market; their scale also gives them the incentive and resources to internalize stable workloads and negotiate harder. The relationship is portfolio-based, not binary.
 
-If every big customer is building an ASIC, and ASICs are cheaper per operation, why does NVIDIA still own the market? One word, and it's the subject of the next note: **CUDA** — twenty years of libraries, kernels, framework defaults, and trained engineers that a custom chip has to *replace*, not just beat on price.
+> [!question] What can you say about NVIDIA's largest customers with certainty?
+> The FY2026 filing gives concentration percentages for unnamed direct customers and says some estimated indirect customers exceed 10%. It does not identify them, so named rankings are inference.
 
-> [!important] The condition under which an ASIC actually wins.
-> A custom ASIC beats the CUDA moat **only when one company controls both the hardware and all the software running on it.** That is *precisely* why **Google** — which owns its own frameworks (JAX, TensorFlow, XLA) end to end — is the one making TPUs genuinely work, while others' ASICs struggle to escape internal-only use. If you don't own the whole stack, your forged chef's knife has no kitchen that knows how to hold it.
+> [!question] When does custom silicon have the best chance to win?
+> When one operator has huge, predictable volume and controls the workload, compiler, software, fleet, and utilization. The less stable or externally diverse the workload, the more valuable a broad merchant platform becomes.
 
-Why it holds — the CUDA moat in full — is [[B6 - Why It Holds - the CUDA Moat]]. The competitive and protocol war on the *networking* side (Broadcom, UEC, UALink) is [[B4 - The Competitive and Protocol War]]. How you position yourself inside all of this in the interview is [[C8 - Positioning]].
+> [!question] How do you analyze an ecosystem investment without using a slogan?
+> Classify the instrument and commitments, trace who buys what, identify who bears construction/utilization risk, inspect accounting and related-party disclosure, and look for paid end demand.
 
----
+## Primary sources
 
-## Answer for yourself (talking points)
-
-> [!question] Why are NVIDIA's customers also its biggest threat? Frame it as build-vs-buy.
-> It's build-vs-buy at the platform layer: the highest-volume users of any platform eventually build the in-house version once their spend justifies the engineering. NVIDIA's five biggest customers each spend tens of billions a year on GPUs, so the cost of designing a custom **ASIC** rounds to nothing against the savings — and every one of them is doing it (Google **TPU**, Amazon Trainium, Meta **MTIA**, Microsoft Maia). It's the same instinct that makes you fine-tune a small in-house model to escape a per-token API bill. The kicker: **ASIC growth may outpace GPU growth**, which would mean NVIDIA's own customers are eating its future market from the inside — arguably the single most important competitive fact in the picture.
-
-> [!question] Explain the GPU-vs-ASIC tradeoff in one clean analogy.
-> GPU = **Swiss Army knife**: general-purpose, does anything, expensive per task — the equivalent of reaching for a large general-purpose foundation model. ASIC/TPU = **purpose-forged chef's knife**: useless at everything except the one operation (the matrix multiply) it was hard-wired for, where it's decisively cheaper and faster — the equivalent of a distilled, specialized small model. When you run one dominant workload ten thousand times a day, you want the forged blade, not the multi-tool.
-
-> [!question] Name each big customer's chip and its design partner.
-> Google → **TPU** (with **Broadcom**). Amazon → **Trainium / Inferentia** (with **Marvell** and **Alchip**). Meta → **MTIA** (with **Broadcom**). Microsoft → **Maia** (in-house). Note that Broadcom and Marvell — merchant-silicon houses — are the enablers, and Broadcom is *also* NVIDIA's main networking antagonist. The ASIC threat and the protocol war are the same companies from two directions.
-
-> [!question] Is Mellanox NVIDIA's largest acquisition? State it precisely.
-> Careful — this is where the common line is now stale. As of December 2025, the **~$20B Groq deal is NVIDIA's largest deal on record** (a licensing + acquihire for inference/**LPU** assets). **Mellanox (~$7B, 2020) remains its largest *completed corporate acquisition*.** Both are true; they're different categories. Correcting "Mellanox is their biggest deal" with that distinction signals you're current — and Mellanox is separately significant because it's the acquisition that created NVIDIA's networking business, i.e. this team.
-
-> [!question] What is circular financing, and give both the bull and bear reading.
-> NVIDIA invested ~$53B across ~170 deals; it funds neoclouds and labs, who spend that money buying NVIDIA GPUs, which books as NVIDIA revenue — the dollar loops back wearing a revenue badge. **Bull:** ecosystem-building — bootstrapping a real but capital-starved market you'll be paid back from many times over. **Bear:** vendor financing — the seller lending customers the money to buy its product, manufacturing demand that isn't independently backed. Both are partly true; which dominates depends on whether underlying AI demand is durable. Know the loop and argue both ends.
-
-> [!question] If ASICs are cheaper per operation, why does NVIDIA still win?
-> **CUDA** — twenty years of software, libraries, and trained engineers that an ASIC must *replace*, not just underprice. A custom chip beats that moat only when one company owns **both** the hardware and all the software on it, which is exactly why **Google** (its own frameworks end to end) is the one making TPUs genuinely work while others' ASICs stay stuck in internal-only use. Full story: [[B6 - Why It Holds - the CUDA Moat]].
+- [NVIDIA FY2026 Form 10-K](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm) — direct/indirect customer definitions and concentration.
+- [NVIDIA Q1 FY2027 Form 10-Q](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm) — current Hyperscale/ACIE reporting and risks.
+- [Google Ironwood TPU](https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads), [AWS Trainium](https://aws.amazon.com/ai/machine-learning/trainium/), [Meta MTIA](https://engineering.fb.com/2024/08/22/ml-applications/meta-mtia-hardware-co-design/), and [Microsoft Maia](https://azure.microsoft.com/en-us/blog/microsoft-azure-delivers-purpose-built-cloud-infrastructure-in-the-era-of-ai/) — primary descriptions of customer-built stacks.
+- [CoreWeave–NVIDIA 2026 filing](https://www.sec.gov/Archives/edgar/data/1769628/000104581026000044/ex991pressrelease_final.htm) — verified $2B investment and expanded relationship.
+- [NVIDIA infrastructure-financing partnership](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Partners-With-Apollo-BlackRock-Blackstone-Brookfield-Goldman-Sachs-and-KKR-to-Establish-AI-Compute-Infrastructure-Financing-Platforms-to-Mobilize-Over-500-Billion-of-Third-Party-Capital/default.aspx) — stated third-party capital objective.
 
 ## Related
-[[00 - Networking Diagnostics MOC]] · [[Networking Diagnostics Glossary]] · [[Diagrams & Visual Maps]] · [[B4 - The Competitive and Protocol War]] · [[B6 - Why It Holds - the CUDA Moat]] · [[C8 - Positioning]]
 
-[^groq]: NVIDIA–Groq ~$20B non-exclusive licensing-and-acquihire for Groq's inference (LPU) assets, announced Dec 24, 2025; described as NVIDIA's largest deal on record (CNBC, accessed 2026-08-19). This supersedes the primer's "Mellanox = largest acquisition ever." Mellanox: ~$6.9B announced March 2019, closed April 27, 2020, total consideration ~$7.13B — remains NVIDIA's largest *completed corporate acquisition*. Circular-financing figure (~$53B across ~170 deals) per the primer's structural-risk section.
+[[B4 - The Competitive and Protocol War]] · [[B6 - Why It Holds - the CUDA Moat]] · [[B7 - Strategy Risks and Scorecard]] · [[Sources & Freshness]]

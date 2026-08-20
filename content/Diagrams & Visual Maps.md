@@ -7,14 +7,17 @@ tags:
   - diagrams
   - reference
   - interview-prep
+last_validated: 2026-08-20
 ---
+
 # Diagrams & Visual Maps
 
-The graphs. Every mental model you need to be able to *redraw on a whiteboard*. Part of [[00 - Networking Diagnostics MOC]].
+The graphs. Every mental model you need to be able to _redraw on a whiteboard_. Part of [[00 - Networking Diagnostics MOC]].
 
 > [!tip] The test isn't reading these — it's reproducing them from memory. Cover the diagram, redraw it, then compare.
 
 ## 1. The three scales
+
 ```mermaid
 flowchart LR
     subgraph UP["SCALE-UP · memory-semantic"]
@@ -36,49 +39,56 @@ flowchart LR
     classDef sw fill:#2b6cb0,color:#fff,stroke:#1a4a80
     classDef n fill:#4a5568,color:#fff,stroke:#2d3748
 ```
-**Say it:** Scale-**up** = load/store, GPUs share memory inside a rack (NVLink/NVSwitch). Scale-**out** = send/receive between racks (IB or Ethernet). Scale-**across** = DC-to-DC (Spectrum-XGS). Bandwidth drops and latency rises as you move right.
+
+**Say it:** Scale-**up** uses memory-oriented access within an NVLink/NVSwitch domain. Scale-**out** carries messages between nodes or racks over InfiniBand or Ethernet. Scale-**across** connects sites. These are architectural boundaries, not guarantees about every product topology.
 
 ## 2. The gradient tensor's full journey (GPU A rack 1 → GPU B rack 2)
+
 ```mermaid
 flowchart LR
-    GA[GPU A HBM]:::g --> NV1[NVSwitch<br/>NVLink 6]:::sw
-    NV1 --> CX1[ConnectX-9 NIC]:::nic
-    CX1 -->|PCIe / GPUDirect| CX1
+    GA[GPU A HBM]:::g --> LOCAL1[Local topology<br/>PCIe and/or NVLink]:::sw
+    LOCAL1 -->|GPUDirect-capable path| CX1[ConnectX NIC]:::nic
     CX1 --> L1[LinkX optic/cable]:::phy
     L1 --> S1[Leaf switch]:::sw
     S1 --> S2[Spine switch]:::sw
     S2 --> S3[Leaf switch]:::sw
     S3 --> L2[LinkX optic/cable]:::phy
-    L2 --> CX2[ConnectX-9 NIC]:::nic
-    CX2 --> NV2[NVSwitch<br/>NVLink 6]:::sw
-    NV2 --> GB[GPU B HBM]:::g
+    L2 --> CX2[ConnectX NIC]:::nic
+    CX2 --> LOCAL2[Local topology<br/>PCIe and/or NVLink]:::sw
+    LOCAL2 --> GB[GPU B HBM]:::g
     classDef g fill:#76b900,color:#fff
     classDef sw fill:#2b6cb0,color:#fff
     classDef nic fill:#805ad5,color:#fff
     classDef phy fill:#d69e2e,color:#fff
 ```
-**Say it:** Intra-rack over NVLink → NIC via PCIe (GPUDirect skips host copy) → SerDes/optics → leaf→spine→leaf → remote NIC → NVLink → remote HBM. Every box is a place a diagnostic can point. See [[C1 - The Fabric Map]].
+
+**Say it:** The actual GPU→NIC path is topology-dependent. GPUDirect RDMA can avoid a host-memory bounce; the fabric path then crosses adapters, cable/optics, and switches before the remote NIC reaches GPU memory. Verify the machine topology instead of drawing an automatic NVLink hop. See [[C1 - The Fabric Map]].
 
 ## 3. Software stack layers
+
 ```mermaid
 flowchart TB
     APP[Framework: PyTorch / training loop]:::top
     NCCL[NCCL — collectives]:::top
-    UCX[UCX — transport selection]:::mid
+    NET[Internal NCCL transport<br/>or external network plugin]:::mid
+    UCX[UCX — optional in some stacks]:::mid
     VERBS[OFED / DOCA userspace · libibverbs]:::mid
     DRV["Driver (mlx5) — kernel"]:::low
     FW[Firmware]:::hw
     HW[ConnectX-9 / BlueField-4 silicon]:::hw
-    APP --> NCCL --> UCX --> VERBS --> DRV --> FW --> HW
+    APP --> NCCL --> NET --> VERBS --> DRV --> FW --> HW
+    NCCL -. optional integration .-> UCX --> VERBS
     VERBS -. kernel bypass fast path .-> HW
     classDef top fill:#76b900,color:#fff
     classDef mid fill:#2b6cb0,color:#fff
     classDef low fill:#805ad5,color:#fff
     classDef hw fill:#4a5568,color:#fff
 ```
-**Say it:** Your diagnostic tooling lives mostly at the **userspace verbs / driver seam**, but must *observe* every layer — from firmware counters up to NCCL-level symptoms. The dotted line is the kernel-bypass path (no syscall per op). See [[C5 - Linux as the Debug Surface]].
+
+**Say it:** Your diagnostic tooling lives mostly at the **userspace verbs / driver seam**, but must _observe_ every layer — from firmware counters up to NCCL-level symptoms. The dotted line is the kernel-bypass path (no syscall per op). See [[C5 - Linux as the Debug Surface]].
 
 ## 4. RDMA WRITE — who does what
+
 ```mermaid
 sequenceDiagram
     participant LC as Local CPU
@@ -94,9 +104,11 @@ sequenceDiagram
     RN-->>LN: ACK (RC transport)
     LN->>LC: post CQE to CQ (poll/event)
 ```
-**The punchline:** on a one-sided WRITE the **remote CPU is never involved**. If your answer for the remote CPU isn't "nothing," reread [[C2 - Data Movement and RDMA]].
+
+**The punchline:** a one-sided WRITE does not require the remote CPU to copy each payload on the fast path. The remote application still owns setup, synchronization, authorization, and interpretation of the destination buffer. See [[C2 - Data Movement and RDMA]].
 
 ## 5. GPUDirect: copies eliminated
+
 ```mermaid
 flowchart TB
     subgraph WITHOUT["WITHOUT GPUDirect — 2 extra copies"]
@@ -108,17 +120,21 @@ flowchart TB
         g2[GPU HBM] -->|single DMA| n2[NIC]
     end
 ```
+
 **Say it:** GPUDirect removes the staging copy through host memory (and its two PCIe crossings + CPU cost). See [[C2 - Data Movement and RDMA]].
 
 ## 6. Ring AllReduce (why one slow link kills everyone)
+
 ```mermaid
 flowchart LR
     R0((Rank0)) --> R1((Rank1)) --> R2((Rank2)) --> R3((Rank3)) --> R0
     linkStyle 1 stroke:#e53e3e,stroke-width:4px
 ```
-**Say it:** In a ring, data flows rank→rank in lockstep. One degraded link (red) throttles the *entire* ring — everyone waits for the straggler. This is why synchronous training is hostage to its slowest link. See [[C3 - Fabric Behavior Under Load]].
+
+**Say it:** In a ring, data flows rank→rank in lockstep. One degraded link (red) throttles the _entire_ ring — everyone waits for the straggler. This is why synchronous training is hostage to its slowest link. See [[C3 - Fabric Behavior Under Load]].
 
 ## 7. Congestion control loop (ECN → DCQCN)
+
 ```mermaid
 sequenceDiagram
     participant S as Sender NIC
@@ -131,9 +147,11 @@ sequenceDiagram
     S->>S: DCQCN cuts sending rate
     Note over S: rate recovers gradually if no more marks
 ```
-**Say it:** The reaction is a *round-trip* loop — its latency bounds how fast congestion control can respond. Too slow → queues overflow → PFC pauses. See [[C3 - Fabric Behavior Under Load]].
+
+**Say it:** The reaction is a _round-trip_ loop — its latency bounds how fast congestion control can respond. Too slow → queues overflow → PFC pauses. See [[C3 - Fabric Behavior Under Load]].
 
 ## 8. PFC deadlock (cyclic buffer dependency)
+
 ```mermaid
 flowchart LR
     A[Switch A buffer full] -->|PAUSE| B[Switch B waits]
@@ -145,9 +163,11 @@ flowchart LR
     style C fill:#e53e3e,color:#fff
     style D fill:#e53e3e,color:#fff
 ```
-**Say it:** A cycle of PAUSE dependencies = nobody can drain = permanent stall. IB credit flow control avoids this by design; lossless Ethernet is exposed to it (mitigations: careful buffer/routing config, deadlock-free routing). See [[C3 - Fabric Behavior Under Load]].
+
+**Say it:** A cycle of buffer/PAUSE dependencies can stop progress. PFC-based Ethernet needs careful routing, priority/buffer mapping, and recovery. InfiniBand integrates credits, virtual lanes, and subnet routing, but it too depends on a correct deadlock-safe configuration. See [[C3 - Fabric Behavior Under Load]].
 
 ## 9. NRZ vs PAM4 eye
+
 ```mermaid
 flowchart LR
     subgraph NRZ["NRZ — 1 eye, wide margin"]
@@ -158,9 +178,11 @@ flowchart LR
     end
     NRZ -->|double the rate, shrink the eye| PAM4
 ```
+
 **Say it:** PAM4 doubles throughput per symbol but splits the amplitude into 4 levels → 3 eyes, each ~1/3 the vertical opening → far tighter error budget → RS-FEC becomes mandatory. Your BSc edge. See [[C4 - Physical Layer and Sideband]].
 
 ## 10. Reading a transceiver temp from Python (the full path)
+
 ```mermaid
 flowchart TB
     PY["Python: read_temp()"]:::py --> LIB["ctypes → vendor lib / ethtool -m / sysfs"]:::py
@@ -173,9 +195,11 @@ flowchart TB
     classDef os fill:#2b6cb0,color:#fff
     classDef hw fill:#d69e2e,color:#fff
 ```
+
 **Say it:** Function → FFI/sysfs → ioctl → driver → **I2C sideband** → EEPROM DDM page → sensor. Sideband is how software reaches hardware that isn't on the data path. See [[C4 - Physical Layer and Sideband]] and [[C6 - Python as a Systems Language]].
 
 ## 11. NUMA misplacement (the mechanism, not "it's slow")
+
 ```mermaid
 flowchart LR
     subgraph GOOD["NIC on local socket"]
@@ -188,9 +212,11 @@ flowchart LR
         C2 --- NIC1[NIC]
     end
 ```
+
 **Say it:** Wrong-socket NIC forces every DMA descriptor + doorbell + data crossing to traverse the **inter-socket link (UPI/QPI)**, which has lower bandwidth and higher latency than local PCIe root complex access → measurable bandwidth loss and jitter. See [[C5 - Linux as the Debug Surface]].
 
 ## 12. Sand → GPU → package pipeline
+
 ```mermaid
 flowchart LR
     SAND[Silica sand]:::raw --> INGOT[Purified Si ingot]:::raw
@@ -206,25 +232,31 @@ flowchart LR
     classDef pkg fill:#2b6cb0,color:#fff
     classDef done fill:#d69e2e,color:#fff
 ```
+
 **Say it:** Sand becomes an ingot, sliced to wafers, patterned by **EUV** (the one machine only ASML makes), diced into compute die, then the die + **HBM4 stacks** sit on a **CoWoS-L interposer** on substrate → the finished package. The value is created at packaging, not the wafer. See [[B1 - How a Chip Gets Built]].
 
-## 13. The master supply equation
+## 13. Supply-constrained output is a minimum, not a product
+
 ```mermaid
 flowchart TB
-    COWOS[CoWoS packaging slots]:::c --> MULT(("×")):::op
-    HBM[HBM bits]:::c --> MULT
-    MULT --> GPUS[GPUs that exist this year]:::out
-    DEMAND[Customer demand]:::x -. does NOT cap .-> REV[Revenue]:::rev
-    GPUS -->|the real ceiling| REV
+    WAFER[Good compute die]:::c --> MIN{{minimum available<br/>across constraints}}:::op
+    HBM[Qualified HBM]:::c --> MIN
+    PKG[Advanced packaging<br/>and substrates]:::c --> MIN
+    SYSTEM[System, networking,<br/>power and cooling readiness]:::c --> MIN
+    MIN --> SHIP[Shippable systems]:::out
+    SHIP --> REV[Revenue depends on<br/>demand, mix, timing and price]:::rev
+    DEMAND[Customer demand]:::x --> REV
     classDef c fill:#2b6cb0,color:#fff
     classDef op fill:#4a5568,color:#fff
     classDef out fill:#76b900,color:#fff
     classDef rev fill:#d69e2e,color:#fff
     classDef x fill:#e53e3e,color:#fff
 ```
-**Say it:** `CoWoS packaging slots × HBM bits → GPUs that exist this year`. Demand is effectively infinite; it does **not** cap revenue — **packaging capacity** does. Whoever books the CoWoS slots books the revenue. See [[B1 - How a Chip Gets Built]].
+
+**Say it:** Output is limited by the tightest qualified resource across good die, HBM, packaging/substrates, and deployable systems. Revenue then depends on demand, mix, timing, price, and export rules. Never turn one bottleneck into a permanent law. See [[B1 - How a Chip Gets Built]].
 
 ## 14. Chip → HGX → NVL72 → cluster nesting
+
 ```mermaid
 flowchart LR
     PKG[GPU package]:::u -->|scale-up| HGX["HGX board (8 GPU)"]:::u
@@ -235,13 +267,15 @@ flowchart LR
     classDef o fill:#2b6cb0,color:#fff
     classDef a fill:#4a5568,color:#fff
 ```
-**Say it:** Package → HGX board → **NVL72** (one 72-GPU NVLink domain = the scale-**up** boundary) → multi-rack cluster is scale-**out** → DC-to-DC is scale-**across**. Everything inside NVL72 shares memory; past it you send messages. See [[B2 - From Chip to Rack to Cluster]].
+
+**Say it:** Package → HGX-class baseboard/system building block → **NVL72** rack-scale NVLink domain → multi-rack scale-out fabric → site-to-site scale-across. Keep product generation and configuration explicit; “one shared memory” is a mental model, not literal cache-coherent host RAM. See [[B2 - From Chip to Rack to Cluster]].
 
 ## 15. Supply-chain tier map with chokepoints
+
 ```mermaid
 flowchart TB
     LITHO["Lithography<br/>⚠ single source · ASML"]:::warn --> MAT[Materials / photoresist]:::t
-    MAT --> FOUND["Foundry<br/>⚠ single source · TSMC"]:::warn
+    MAT --> FOUND["Foundry<br/>concentrated · qualified sources"]:::warn
     FOUND --> PKG[Packaging · CoWoS]:::t
     PKG --> MEM[Memory · HBM]:::t
     MEM --> SUB[Substrates]:::t
@@ -252,9 +286,11 @@ flowchart TB
     classDef t fill:#2b6cb0,color:#fff
     classDef warn fill:#e53e3e,color:#fff,stroke:#a02020,stroke-width:3px
 ```
-**Say it:** Walk the chain lithography→materials→foundry→packaging→memory→substrates→optics→signal-integrity→power/cooling→assembly. Two nodes are **single-source** (red): **ASML** for EUV lithography and **TSMC** for the foundry — the whole industry's chokepoints. See [[B3 - The Players and the Supply-Chain Map]].
+
+**Say it:** Walk the chain lithography→materials→foundry→packaging→memory→substrates→optics→signal-integrity→power/cooling→assembly. Concentration and qualification lead time create risk, but NVIDIA's filing names both TSMC and Samsung as foundries; do not turn “important supplier” into an unsupported single-source claim. See [[B3 - The Players and the Supply-Chain Map]].
 
 ## 16. Three fronts of the protocol war
+
 ```mermaid
 flowchart TB
     subgraph UP["SCALE-UP"]
@@ -269,22 +305,27 @@ flowchart TB
     classDef nv fill:#76b900,color:#fff
     classDef rival fill:#e53e3e,color:#fff
 ```
+
 **Say it:** Three fronts, NVIDIA (green) vs the field (red). Scale-**up**: NVLink vs UALink/SUE. Scale-**out**: InfiniBand/Spectrum-X vs UEC/Tomahawk 6. Scale-**across**: Spectrum-XGS vs Jericho4. Same war, three layers. See [[B4 - The Competitive and Protocol War]].
 
-## 17. Circular-financing loop
+## 17. Ecosystem investment and customer demand
+
 ```mermaid
 flowchart LR
-    NV[NVIDIA]:::nv -->|invests $| CLOUD[Neocloud / AI lab]:::c
-    CLOUD -->|buys GPUs| NV
-    NV -->|books as| REV[NVIDIA revenue]:::r
-    REV -->|reinvested| NV
+    NV[NVIDIA]:::nv -->|equity, partnerships,<br/>platform support| CLOUD[Cloud / AI infrastructure company]:::c
+    USERS[Independent end users]:::u -->|consume AI services| CLOUD
+    FUND[Third-party capital]:::u -->|funds infrastructure| CLOUD
+    CLOUD -->|may buy NVIDIA systems<br/>through direct or channel routes| NV
     classDef nv fill:#76b900,color:#fff
     classDef c fill:#2b6cb0,color:#fff
     classDef r fill:#d69e2e,color:#fff
+    classDef u fill:#4a5568,color:#fff
 ```
-**Say it:** NVIDIA invests in a neocloud/lab → that money buys NVIDIA GPUs → booked as NVIDIA revenue → reinvested. **Bull read:** priming a real market. **Bear read:** revenue circling back on itself, flattering the numbers. See [[B5 - The Customers Are the Threat]].
+
+**Say it:** Strategic investment can expand capacity, while independent usage and third-party funding help test whether demand is durable. Do not assume an invested dollar maps one-for-one to recognized NVIDIA revenue; inspect disclosures, channel terms, receivables, and end usage. See [[B5 - The Customers Are the Threat]].
 
 ## 18. The CUDA moat as concentric rings
+
 ```mermaid
 flowchart TB
     subgraph R5["talent / StackOverflow"]
@@ -296,14 +337,16 @@ flowchart TB
             end
         end
     end
-    ROCM["AMD ROCm<br/>stranded outside"]:::out
-    ROCM -.->|can't reach the center| R5
+    ALT["ROCm, custom stacks,<br/>higher-level compilers"]:::out
+    ALT -. portability and substitution pressure .-> R5
     classDef core fill:#76b900,color:#fff
     classDef out fill:#e53e3e,color:#fff
 ```
-**Say it:** The moat is rings around the silicon: **CUDA runtime → cuDNN/cuBLAS → frameworks → talent/StackOverflow**. Each ring locks in the next. **ROCm** can match a layer or two but stays stranded outside — you can't buy a decade of accumulated ecosystem. See [[B6 - Why It Holds - the CUDA Moat]].
+
+**Say it:** The moat is accumulated across drivers, runtime, libraries, framework paths, tools, documentation, and trained users. Alternatives can erode it through compatibility, portability, workload specialization, or better economics, so compare outcomes instead of dismissing them. See [[B6 - Why It Holds - the CUDA Moat]].
 
 ## 19. Fat-tree (Clos) vs Dragonfly
+
 ```mermaid
 flowchart TB
     subgraph FT["Fat-tree / Clos · full bisection"]
@@ -323,9 +366,11 @@ flowchart TB
     classDef h fill:#4a5568,color:#fff
     classDef r fill:#805ad5,color:#fff
 ```
+
 **Say it:** **Fat-tree** = leaf/spine, equal-cost paths, full-bisection bandwidth — expensive but non-blocking. **Dragonfly** = router-groups joined by a few **global links** — far cheaper cabling, but bisection is limited and global links become the contention point. Cost vs bisection is the whole tradeoff. See [[D1 - Rail-Optimized Topology (Fat-Tree vs Dragonfly)]].
 
 ## 20. Rail-optimized wiring
+
 ```mermaid
 flowchart TB
     subgraph RACK1["Rack 1"]
@@ -349,22 +394,24 @@ flowchart TB
     classDef g fill:#76b900,color:#fff
     classDef sw fill:#2b6cb0,color:#fff
 ```
+
 **Say it:** Wire **GPU rank i → rail i** across all N racks. Then an AllReduce over same-rank GPUs stays entirely on **one rail** — one switch tier, no spine crossing → lower latency and no cross-rail contention. See [[D1 - Rail-Optimized Topology (Fat-Tree vs Dragonfly)]].
 
 ## 21. One training step on the wire (swimlane)
+
 ```mermaid
 sequenceDiagram
     participant PT as PyTorch
     participant NC as NCCL
-    participant UC as UCX
+    participant NT as NCCL transport/plugin
     participant VB as verbs
     participant PC as PCIe/GPUDirect
     participant OP as optics
     participant FB as leaf/spine/leaf
     participant RM as Remote GPU
     PT->>NC: AllReduce(gradients)
-    NC->>UC: pick transport
-    UC->>VB: post RDMA WQE
+    NC->>NT: choose internal transport or plugin
+    NT->>VB: post network work
     Note over VB: stall: MR registration
     VB->>PC: DMA from HBM
     Note over PC: stall: PCIe contention
@@ -375,13 +422,15 @@ sequenceDiagram
     RM-->>PT: reduced result back
     Note over PT,RM: end-of-step barrier — slowest rank = straggler
 ```
-**Say it:** One step travels PyTorch → NCCL → UCX → verbs → PCIe/GPUDirect → optics → leaf/spine/leaf → remote → back, and the **barrier** at the end means the slowest rank sets the pace. Every annotated Note is a real stall point a diagnostic can name: **straggler, MR registration, PCIe contention, congestion**. See [[D2 - CUDA to Fabric - A Training Step on the Wire]].
+
+**Say it:** One possible network path is framework → NCCL → internal transport or external plugin → verbs/network API → GPU/NIC path → fabric → remote rank. UCX is optional. Synchronization makes slow ranks visible, but exact barriers and paths depend on the algorithm and framework. See [[D2 - CUDA to Fabric - A Training Step on the Wire]].
 
 ## 22. Power/thermal envelope forces topology
+
 ```mermaid
 flowchart LR
-    AIR[100kW · air-cooled]:::a -->|density rises| LIQ[1MW · direct liquid-cooled]:::l
-    LIQ -->|past the envelope| ACROSS[spill to scale-across]:::x
+    RACK["Rack boundary<br/>GB200 ~120kW<br/>GB300 up to 142kW"]:::a --> ROW["Row / power domain<br/>multiple racks"]:::l
+    ROW --> SITE["Data hall / site<br/>MW to GW planning"]:::x
     subgraph WATTS["where the watts go"]
         SW[Switching ASIC]:::w
         OPT[Pluggable optics]:::w
@@ -393,9 +442,11 @@ flowchart LR
     classDef w fill:#4a5568,color:#fff
     classDef cpo fill:#76b900,color:#fff
 ```
-**Say it:** A rack maxes ~**100kW on air**; **direct-liquid-cooling** pushes it to ~**1MW**; past that you must **spill to scale-across**. Of the watts, a growing share burns in **pluggable optics** (not just the switch ASIC) — which is exactly what motivates **co-packaged optics (CPO)**. Power is a network constraint. See [[D3 - Power and Cooling as Network Constraints]].
+
+**Say it:** Keep units straight: current NVL72 references are roughly **120–142kW per rack**; megawatts and gigawatts describe rows, halls, or sites. Cooling and power availability constrain placement and topology. Optics power is one reason vendors pursue co-packaged optics, not the only reason. See [[D3 - Power and Cooling as Network Constraints]].
 
 ## 23. Subnet Manager control plane (bring-up & failover)
+
 ```mermaid
 flowchart TD
     START([Fabric power-on / topology change]):::e --> DISC[Discovery sweep<br/>directed-route SMPs]:::sm
@@ -418,7 +469,9 @@ flowchart TD
     classDef master fill:#d69e2e,color:#fff
     classDef sb fill:#718096,color:#fff
 ```
+
 **Say it:** The **subnet manager** is a control-plane reconcile loop — **discovery sweep → LID assignment → LFT programming → SA path-records → steady state**, with a **light sweep** on every port change. Two SMs are elected **master/standby** by **priority + GUID** to avoid split-brain. This is Kubernetes control plane + service discovery, in silicon. See [[C2 - Data Movement and RDMA]].
 
 ## Related
+
 [[00 - Networking Diagnostics MOC]] · [[Networking Diagnostics Glossary]] · [[Study Guidelines & Roadmap]]

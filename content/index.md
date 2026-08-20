@@ -1,81 +1,95 @@
 ---
-title: "NVIDIA Networking Diagnostics"
+title: "NVIDIA Ecosystem Ramp-Up"
 tags:
   - nvidia
+  - business
   - networking
-  - diagnostics
-  - moc
-  - interview-prep
-role: 'Senior SWE - Networking Platforms, Diagnostics Tools & Performance'
-req: JR2015633
+  - rampup
+role: "Business familiarity + networking systems depth"
+last_validated: 2026-08-20
 ---
+
 <!-- nv-progress-dashboard -->
 
-Ramp-up kit for the **Senior Software Engineer – Networking Platforms, Diagnostics Tools & Performance** role (Tel Aviv, JR2015633). Start with the Big Picture, learn how to study, then work the eight clusters and the deep dives. Keep the Glossary and the Diagrams open as references throughout.
+# NVIDIA Ecosystem Ramp-Up
 
-> [!important] Read order
-> **1.** [[00 - Big Picture - The AI Networking Ecosystem]] — start here; the story that makes everything else make sense (no jargon required). *(Optionally skim the Business & ecosystem layer, B1→B6, before or alongside it for the market/supply-chain context.)* **2.** [[Study Guidelines & Roadmap]] — how to study. **3.** Then the clusters C1→C8. **4.** The Deep dives (D1–D3 + the appended cluster sections) on the second pass. Keep [[Networking Diagnostics Glossary]] and [[Diagrams & Visual Maps]] open as references throughout.
+A start-to-finish walkthrough of NVIDIA as a **business, platform, ecosystem, and AI-infrastructure company**. The networking diagnostics material remains as an optional engineering track; it is no longer mistaken for the whole business curriculum.
 
-> [!tip] How to use this vault
-> The **questions are the deliverable**. Read the cluster note to *learn* the material, then close it and answer the "Answer for yourself" questions out loud, unprepared. Flip `[ ]` → `[x]` in the source map only when you can answer without notes.
+> [!success] Start and finish
+> **Start:** [[B0 - NVIDIA Business in One Page]]<br> > **Finish:** [[E1 - Business Familiarity Capstone]]<br>
+> At the end, you should be able to explain how a workload becomes demand for compute, networking, systems, software, supply-chain capacity, power, and partner services—and what could disrupt that chain.
 
-## Orientation & core references
-- [[00 - Big Picture - The AI Networking Ecosystem]] — **read first** · what this world is, why it's hard, what it's for, who the customers are
-- [[Study Guidelines & Roadmap]] — how to study, sequence, time budget, self-test method
-- [[Networking Diagnostics Glossary]] — every acronym and term, defined
-- [[Diagrams & Visual Maps]] — the fabric map, data paths, stacks, all as diagrams
+## Choose your path
 
-## Business & ecosystem layer (the down-the-stream context)
-> [!note] Read this before **or alongside** the Big Picture
-> Coming from up the stack (backend/systems), this is the "why this world exists / who the players are" layer — the market, the supply chain, and the moat that makes a networking-diagnostics role at NVIDIA matter. It's low-effort context, not a substitute for the clusters. Skim it early so the technical clusters land in a business frame.
+| Path                                |    Time | Outcome                                                                                                |
+| ----------------------------------- | ------: | ------------------------------------------------------------------------------------------------------ |
+| **Business core**                   | ~14–18h | Explain NVIDIA's products, customers, economics, ecosystem, moat, competition, supply chain, and risks |
+| **Business + technical fluency**    | ~30–40h | Add scale-up/scale-out, RDMA, congestion, physical layer, Linux, and toolchain mechanics               |
+| **Full diagnostics/interview path** | ~45–55h | Add deep dives, labs/self-tests, and role positioning                                                  |
 
-- [[B1 - How a Chip Gets Built]] — from RTL to tape-out to silicon: how a GPU actually comes into existence
-- [[B2 - From Chip to Rack to Cluster]] — how one die scales up to a rack (NVLink) and out to a cluster (the fabric)
-- [[B3 - The Players and the Supply-Chain Map]] — TSMC, HBM, CoWoS, foundries, hyperscalers — who does what and where the bottlenecks are
-- [[B4 - The Competitive and Protocol War]] — InfiniBand vs Ethernet/UEC, NVLink vs the alternatives, the standards fight
-- [[B5 - The Customers Are the Threat]] — why the hyperscalers who buy the GPUs are also building their own silicon
-- [[B6 - Why It Holds - the CUDA Moat]] — the software lock-in that keeps the whole ecosystem defensible
+If your goal is “I am familiar with the business,” complete the **Business core** before choosing technical depth.
 
-## Deep dives
-> [!tip] Second-pass depth
-> Three standalone deep-dive notes, plus appended `## Deep dive — …` sections inside existing clusters. Read the parent cluster first; return to the deep dive on your second pass for mechanism-level (Tier 2/3) depth.
+## The walkthrough
 
-- [[D1 - Rail-Optimized Topology (Fat-Tree vs Dragonfly)]] — why AI fabrics are rail-optimized, and the fat-tree vs dragonfly tradeoff
-- [[D2 - CUDA to Fabric - A Training Step on the Wire]] — **capstone synthesis**: follow one training step from CUDA kernel down to bytes on the fabric and back
-- [[D3 - Power and Cooling as Network Constraints]] — how power and cooling budgets shape topology, density, and optics choices
+### Phase 1 — Build the company model
 
-Appended deep-dive sections now living inside existing clusters:
-- **C1** → `## Deep dive` on DPU/DOCA offload
-- **C2** → `## Deep dive` on RDMA verbs + the Subnet Manager
-- **C3** → `## Deep dive` on congestion internals + NCCL collectives
-- **C4** → `## Deep dive` on optics failure modes
-- **C7** → `## Deep dive` on the telemetry & counter surface
+1. [[B0 - NVIDIA Business in One Page]] — what NVIDIA sells, who pays, how it reports, and the core flywheel.
+2. [[00 - Big Picture - The AI Networking Ecosystem]] — why AI workloads turned chips into rack- and data-center-scale systems.
+3. [[Study Guidelines & Roadmap]] — how to use recall, source checks, and the capstone.
 
-*(The [[Diagrams & Visual Maps]] note has also grown to 23 diagrams to cover the above.)*
+**Checkpoint:** explain NVIDIA without using more than five acronyms.
 
-## The eight clusters
-| # | Cluster | Focus | Budget |
-|---|---------|-------|--------|
-| C1 | [[C1 - The Fabric Map]] | Orientation — do first | ~2h |
-| C2 | [[C2 - Data Movement and RDMA]] | The conceptual core | ~8h |
-| C3 | [[C3 - Fabric Behavior Under Load]] | The "Performance" in the title | ~6h |
-| C4 | [[C4 - Physical Layer and Sideband]] | Your BSc differentiator | ~5h |
-| C5 | [[C5 - Linux as the Debug Surface]] | They will probe this | ~6h |
-| C6 | [[C6 - Python as a Systems Language]] | Your daily work | ~5h |
-| C7 | [[C7 - The Actual Toolchain]] | Highest signal/hour | ~4h |
-| C8 | [[C8 - Positioning]] | Load-bearing, decides outcome | — |
+### Phase 2 — Follow value from factory to customer
 
-## Suggested sequence
-0. **Business & ecosystem layer (B1→B6)** — skim before or alongside the Big Picture; cheap context, not a cluster substitute
-1. **Big Picture** — the why, before the what
-2. **C1** — orientation, cheap, unlocks everything
-3. **C2 + C5** in parallel — deep conceptual core + hands-on surface
-4. **C3** — builds directly on C2
-5. **C7** — converts theory into "I've seen this"
-6. **C4** — your differentiator, do when you have energy for detail
-7. **C6** — spread across the whole period, home turf
-8. **C8** — final week, but collect stories from day one
-- **Deep dives (D1–D3 + the appended cluster sections)** — second-pass depth after the first read of the relevant cluster; save [[D2 - CUDA to Fabric - A Training Step on the Wire]] as the capstone that ties it all together
+4. [[B1 - How a Chip Gets Built]] — fabless manufacturing, foundry, HBM, and advanced packaging.
+5. [[B2 - From Chip to Rack to Cluster]] — component → system, OEM/ODM channels, rack power and cooling.
+6. [[B3 - The Players and the Supply-Chain Map]] — who supplies, builds, distributes, operates, and uses the platform.
 
-## Out of scope (don't burn time)
-CUDA / GPU kernel programming · NCCL internals beyond "what it does" · writing kernel drivers from scratch · switch ASIC microarchitecture · LeetCode grinding *(this is a "debug this broken system" interview, not "invert this tree")*.
+**Checkpoint:** draw supplier → NVIDIA → channel → end user, and mark the bottlenecks.
+
+### Phase 3 — Understand the moat and the attacks
+
+7. [[B6 - Why It Holds - the CUDA Moat]] — software, libraries, frameworks, talent, and switching costs.
+8. [[B4 - The Competitive and Protocol War]] — InfiniBand/Ethernet and NVLink/UALink; proprietary co-design versus open ecosystems.
+9. [[B5 - The Customers Are the Threat]] — customer concentration, custom silicon, and ecosystem financing without sensationalism.
+10. [[B7 - Strategy Risks and Scorecard]] — a balanced thesis and the metrics to update.
+
+**Checkpoint:** give a bull case, a bear case, the mechanism behind each, and evidence that would change your view.
+
+### Phase 4 — Add technical depth (optional, recommended for this role)
+
+| Order | Chapter                               | Question it answers                                         |
+| ----: | ------------------------------------- | ----------------------------------------------------------- |
+|     1 | [[C1 - The Fabric Map]]               | What connects at each scale?                                |
+|     2 | [[C2 - Data Movement and RDMA]]       | How do bytes move without host copies?                      |
+|     3 | [[C3 - Fabric Behavior Under Load]]   | Why do congestion and stragglers destroy useful throughput? |
+|     4 | [[C4 - Physical Layer and Sideband]]  | How does a marginal physical link fail before it goes down? |
+|     5 | [[C5 - Linux as the Debug Surface]]   | Which host surfaces reveal the bottleneck?                  |
+|     6 | [[C6 - Python as a Systems Language]] | How do diagnostics tools safely touch hardware?             |
+|     7 | [[C7 - The Actual Toolchain]]         | Which tools and counters isolate each layer?                |
+
+Keep [[Networking Diagnostics Glossary]] and [[Diagrams & Visual Maps]] open as references. Then use [[D2 - CUDA to Fabric - A Training Step on the Wire]] as the technical synthesis. D1 and D3 are optional mechanism dives.
+
+### Phase 5 — Finish, do not merely stop reading
+
+11. [[E1 - Business Familiarity Capstone]] — a 15-minute company walkthrough, ecosystem drawing, board-level questions, diagnostic business case, and quarterly scorecard.
+
+Do the capstone closed-book. If a gap appears, use its routing table to return to one chapter, repair the model, and retry.
+
+## Reference shelf
+
+- [[Sources & Freshness]] — validation rules, primary sources, current baseline, and refresh triggers.
+- [[Networking Diagnostics Glossary]] — terminology.
+- [[Diagrams & Visual Maps]] — redrawable system maps.
+- [[00 - Networking Diagnostics MOC]] — compact curriculum map.
+- [[C8 - Positioning]] — role/interview positioning; optional and personal, not part of business familiarity.
+
+## What this curriculum deliberately does not claim
+
+- It does not guess the identities of unnamed customers in SEC concentration disclosures.
+- It does not treat analyst supply-allocation estimates as company facts.
+- It separates vendor performance claims from independently verified benchmarks.
+- It separates an announced project from financing, shipments, installed capacity, and paid utilization.
+- It treats product-roadmap specifications as time-sensitive and links them to sources.
+
+Mark a chapter done only when you can teach its mechanism without looking. Progress is stored only in your browser.

@@ -1,18 +1,34 @@
-# Quartz v4
+# NVIDIA Ecosystem Ramp-Up
 
-> “[One] who works with the door open gets all kinds of interruptions, but [they] also occasionally gets clues as to what the world is and what might be important.” — Richard Hamming
+A source-backed, start-to-finish curriculum for understanding NVIDIA as a business, platform, ecosystem, and AI-infrastructure company, with an optional networking-diagnostics engineering track.
 
-Quartz is a set of tools that helps you publish your [digital garden](https://jzhao.xyz/posts/networked-thought) and notes as a website for free.
-Quartz v4 features a from-the-ground rewrite focusing on end-user extensibility and ease-of-use.
+## Learning path
 
-🔗 Read the documentation and get started: https://quartz.jzhao.xyz/
+1. Start with `content/B0 - NVIDIA Business in One Page.md`.
+2. Follow the numbered business path on `content/index.md`.
+3. Add C1–C7 when technical networking depth is useful.
+4. Finish with `content/E1 - Business Familiarity Capstone.md`.
 
-[Join the Discord Community](https://discord.gg/cRFFHYye7t)
+The content was last fact-checked on **2026-08-20**. `content/Sources & Freshness.md` explains the source hierarchy, current baseline, known limits, and refresh triggers.
 
-## Sponsors
+## Local development
 
-<p align="center">
-  <a href="https://github.com/sponsors/jackyzha0">
-    <img src="https://cdn.jsdelivr.net/gh/jackyzha0/jackyzha0/sponsorkit/sponsors.svg" />
-  </a>
-</p>
+Requirements: Node.js 22+ and npm 10.9+.
+
+```bash
+npm ci
+npm run validate
+npx quartz build --serve
+```
+
+`npm run validate` runs TypeScript and formatting checks, verifies internal wikilinks and dashboard chapter slugs, and performs a production build.
+
+The generated site is written to `public/`. Study progress is stored only in the browser's local storage.
+
+## Structure
+
+- `content/` — curriculum and primary-source notes.
+- `quartz/` — Quartz site generator plus the custom progress dashboard.
+- `quartz.config.ts` and `quartz.layout.ts` — site configuration and layout.
+
+This repository is educational material, not financial advice. Product roadmaps and preliminary specifications can change; verify time-sensitive claims before reusing them.
