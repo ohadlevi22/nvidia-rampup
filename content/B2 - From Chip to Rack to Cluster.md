@@ -17,16 +17,28 @@ last_validated: 2026-08-20
 
 _Business orientation. Read after [[B1 - How a Chip Gets Built]]. ~1h._ Part of [[00 - Networking Diagnostics MOC]]. Pairs with [[Diagrams & Visual Maps]].
 
-## From your world → this world
+> [!abstract] TL;DR
+> NVIDIA stopped selling _just_ a chip and started designing the whole **NVL72 rack** (72 GPUs wired as one machine), then hands that reference design to manufacturing partners. Three consequences follow, and they _are_ the note: (1) **codesign** — the GPU, NIC, switch, and comms software ride one roadmap as a single system _[this is the spine]_; (2) **who builds the rack** — OEM (branded, supported) vs ODM (white-label, direct to hyperscalers); (3) **two walls** — a 100kW-class rack hits a power wall and a thermal wall, which is why power/cooling became critical-path and, ultimately, a _networking_ constraint. Evening version: chip → codesigned rack → and the rack's power/heat budget silently caps your NVLink domain.
 
-You already made this exact move — just going _up_ the stack. You stopped shipping a **library** (a component someone else assembles into their system) and started shipping a **hosted service**. The moment you did, you captured everything around the component: the runtime it runs on, the observability that watches it, the ops that keep it alive — more surface area, more margin, more lock-in. The customer no longer buys a part and integrates it; they buy an outcome and you own the boundary.
+**Where you are:** Business Core · 5 of 22 — **Prerequisites:** [[B1 - How a Chip Gets Built|B1]], [[B0 - NVIDIA Business in One Page|B0]] — **Next:** [[B3 - The Players and the Supply-Chain Map|B3]]
 
-NVIDIA made a related move going _outward_ from the chip. It still sells GPUs and modules, but it increasingly defines the **NVL72 rack-scale system**—72 GPUs connected through NVLink—as a design manufactured and delivered with partners. That expands NVIDIA content into interconnects, networking, systems software, and architecture while making power, cooling, and manufacturing partners part of the platform's success. Same strategic direction: sell and optimize more of the working system, not only one component.
+> [!question] Why you care (from your world → this world)
+> You already made this exact move — just going _up_ the stack. You stopped shipping a **library** (a component someone else assembles into their system) and started shipping a **hosted service**. The moment you did, you captured everything around the component: the runtime it runs on, the observability that watches it, the ops that keep it alive — more surface area, more margin, more lock-in. The customer no longer buys a part and integrates it; they buy an outcome and you own the boundary.
+>
+> NVIDIA made a related move going _outward_ from the chip. It still sells GPUs and modules, but it increasingly defines the **NVL72 rack-scale system**—72 GPUs connected through NVLink—as a design manufactured and delivered with partners. That expands NVIDIA content into interconnects, networking, systems software, and architecture while making power, cooling, and manufacturing partners part of the platform's success. Same strategic direction: sell and optimize more of the working system, not only one component.
 
 > [!tip] The one-line version
 > A library became a service; a chip expanded into a rack-scale platform. In both cases, the supplier owns more of the outcome and optimization boundary. Do not overextend the analogy: NVIDIA does not book a cooling supplier's revenue merely because it specifies liquid cooling.
 
 Hold that frame, because everything below is a consequence of it: who builds the racks (OEM vs ODM), which NVIDIA products appear around the accelerator, and why power and cooling suppliers now sit on the critical path.
+
+## The skim path
+
+- **The spine is codesign** — the one idea everything hangs off: NVIDIA moved from selling a component to designing a whole system, so the GPU, NIC, switch, and collective-comms software (NCCL) ship together on one roadmap. Read this thread first; the other two lessons are its consequences.
+- **Lesson 2 — who builds the rack (OEM vs ODM):** OEM = branded + supported (Dell, HPE, Supermicro); ODM = white-label to spec, direct to hyperscalers (Foxconn, Quanta, Wistron). Skim the car metaphor; the buyer-economics detail is collapsed for later.
+- **Lesson 3 — the two walls (power + thermal):** a 100kW-class NVL72 hits a power wall and a thermal wall; that's why Vertiv (cooling) and Delta (power) turned into supply-chain names.
+- **The payoff for your job:** the rack's power/thermal budget is a _networking_ constraint — it caps how many GPUs fit in one NVLink domain. That's the [[D3 - Power and Cooling as Network Constraints|D3]] thesis.
+- **The one picture to keep:** the die→board→rack→pod→cluster nesting diagram below — it's the spine visual the fabric notes point back to.
 
 ---
 
@@ -42,7 +54,8 @@ NVIDIA ships a finished GPU package. But customers don't buy chips — they buy 
 > **OEM = buying a car from Toyota.** It says Toyota on the badge, Toyota supports it, you pay the Toyota margin for a Toyota product.
 > **ODM = Toyota's factory building an unbadged car that Google puts its own logo on.** Same factory, same quality — but it's _white-label / private-label_. Google designed (or specified) the car, Foxconn just built it, and there's no "Foxconn" badge anywhere. In your world: an **OEM is a SaaS vendor** selling you a branded product with a support SLA; an **ODM is a private-label / contract manufacturer** — the company that makes the store-brand cereal that's identical to the name brand, minus the brand.
 
-Why the split matters for the business: hyperscalers (Microsoft, Amazon, Google, Meta) are big enough to design their own data centers and don't want to pay the OEM brand margin. They go **direct to ODMs**, buying the rack essentially at cost-plus-build. Smaller buyers — enterprises, HPC shops, anyone who wants a throat to choke — buy from **OEMs** and pay for the brand, the integration, and the support.
+> [!note]- Buyer economics: why hyperscalers go ODM and enterprises go OEM
+> Why the split matters for the business: hyperscalers (Microsoft, Amazon, Google, Meta) are big enough to design their own data centers and don't want to pay the OEM brand margin. They go **direct to ODMs**, buying the rack essentially at cost-plus-build. Smaller buyers — enterprises, HPC shops, anyone who wants a throat to choke — buy from **OEMs** and pay for the brand, the integration, and the support.
 
 ```mermaid
 flowchart LR
@@ -63,7 +76,7 @@ The line to remember: **OEM = brand + integration/support; ODM = contract design
 
 ## The strategic shift: component → codesigned system
 
-Here is the move stated plainly. NVIDIA used to sell you a GPU, and whoever built the server around it — the OEM/ODM — captured the value of the _system_: the board, the interconnect, the power, the box. Now NVIDIA designs the **whole rack**, the **NVL72** (**NVL** = NVLink domain; **72** = seventy-two GPUs wired together as _one_ machine, sharing memory over NVLink/NVSwitch — see the scale-up story in [[C1 - The Fabric Map]]), and hands that reference design down to the ODMs to mass-produce.
+Here is the move stated plainly. NVIDIA used to sell you a GPU, and whoever built the server around it — the OEM/ODM — captured the value of the _system_: the board, the interconnect, the power, the box. Now NVIDIA designs the **whole rack**, the **NVL72** (**NVL** = the **NVLink domain** — the set of GPUs that address each other's memory directly over NVLink, as if they were one machine; **72** = seventy-two GPUs wired together that way, sharing memory over NVLink and **NVSwitch** — the switch chip that lets every GPU in the domain reach every other at full NVLink bandwidth — see the scale-up story in [[C1 - The Fabric Map]]), and hands that reference design down to the ODMs to mass-produce.
 
 By expanding from a component toward a system platform, NVIDIA increases the importance of three surrounding layers:
 
@@ -71,8 +84,8 @@ By expanding from a component toward a system platform, NVIDIA increases the imp
 2. **Power delivery** — a critical design and deployment constraint supplied largely by the partner ecosystem.
 3. **Cooling** — another partner-delivered constraint that determines whether the platform can operate at rated performance.
 
-> [!tip] Two products, one seam
-> **DGX** is NVIDIA's own-branded turnkey system/platform. **HGX** is a server baseboard/platform used by system partners. Avoid invented acronym expansions: NVIDIA's current product material uses the brands without defining them as initialisms. NVL72 describes a 72-GPU NVLink system/domain and appears in multiple partner and NVIDIA configurations.
+> [!note]- DGX vs HGX: two products, one seam
+> **DGX** is NVIDIA's own-branded turnkey system/platform (buy the finished box from NVIDIA). **HGX** is a server baseboard/platform used by system partners (partners build the box around it). Avoid invented acronym expansions: NVIDIA's current product material uses the brands without defining them as initialisms. NVL72 describes a 72-GPU NVLink system/domain and appears in multiple partner and NVIDIA configurations.
 
 The reason this is a _codesign_ and not just a bundle: the GPU, the NIC, the switch, and the collective-communication software (NCCL) are all built on one roadmap so no single layer is the surprise bottleneck (the [[C1 - The Fabric Map]] point). That's also the diagnostic implication that makes _your_ job exist — a regression can hide in _any_ codesigned layer, and they ship versioned together.
 
@@ -84,8 +97,8 @@ Current NVL72 systems are **100kW-class racks**, not 1MW racks. NVIDIA documents
 
 Two walls appear, and they are the walls the "one room" of scale-up literally runs into:
 
-- **The thermal wall.** Air cooling stopped working. You cannot move that much heat with fans; you have to run liquid (cold plates, direct-to-chip, sometimes immersion) right up to the die.
-- **The power wall.** Delivering and conditioning that many kilowatts — busbars, power shelves, **PSU**s (**P**ower **S**upply **U**nit), the conversion losses at every step — becomes a first-class design problem, not an afterthought.
+- **The thermal wall.** Air cooling stopped working. You cannot move that much heat with fans; you have to run liquid (cold plates, direct-to-chip, sometimes immersion) right up to the die, plumbed through a **CDU** (**C**oolant **D**istribution **U**nit — the rack-level heat exchanger that pushes cool liquid out to the cold plates and carries the hot liquid back).
+- **The power wall.** Delivering and conditioning that many kilowatts — **busbar**s (the thick solid metal bars that carry the rack's main current instead of ordinary cables), power shelves, **PSU**s (**P**ower **S**upply **U**nit), the conversion losses at every step — becomes a first-class design problem, not an afterthought.
 
 This is why two previously-boring industrial suppliers became AI supply-chain names:
 
@@ -118,6 +131,32 @@ Notice the two scales in one picture: **inside the NVL72** the 72 GPUs are one m
 
 ---
 
+## How this connects
+
+- **This note's diagram is the spine visual.** The die→board→rack→pod→cluster nesting picture above is the one other notes point back to — when [[C1 - The Fabric Map|C1]] or [[D1 - Rail-Optimized Topology (Fat-Tree vs Dragonfly)|D1]] say "inside the rack" vs "between racks," this is the picture they mean.
+- **The rack boundary _is_ the scale boundary.** The NVL72 rack edge this note draws is exactly the scale-up→scale-out boundary [[C1 - The Fabric Map|C1]] formalizes and [[D1 - Rail-Optimized Topology (Fat-Tree vs Dragonfly)|D1]] physically wires. Same line, three notes: B2 names it, C1 defines it, D1 cables it.
+- **"Power/thermal budget is a networking constraint" is a thesis, not an aside.** [[D3 - Power and Cooling as Network Constraints|D3]] proves it: the two walls here cap how many GPUs fit in one NVLink domain, so a power/cooling limit is silently a topology limit.
+- **Prereqs feed in, players come next.** The packaged die comes from [[B1 - How a Chip Gets Built|B1]]; the business framing from [[B0 - NVIDIA Business in One Page|B0]]. Next, [[B3 - The Players and the Supply-Chain Map|B3]] names the companies sitting at each box of the OEM/ODM diagram.
+
+Relation map (one line to memorize):
+
+```mermaid
+flowchart LR
+    B2["B2 · rack boundary<br/>(this note names it)"]:::b2
+    C1["C1 · scale-up ↔ scale-out<br/>boundary defined"]:::c1
+    D1["D1 · the boundary<br/>physically wired"]:::d1
+    D3["D3 · power/thermal =<br/>the constraint that sets it"]:::d3
+    B2 -->|"same line, formalized"| C1
+    C1 -->|"same line, cabled"| D1
+    B2 -->|"the wall that caps the domain"| D3
+    classDef b2 fill:#76b900,color:#fff
+    classDef c1 fill:#2b6cb0,color:#fff
+    classDef d1 fill:#805ad5,color:#fff
+    classDef d3 fill:#c53030,color:#fff
+```
+
+---
+
 ## Answer for yourself (talking points)
 
 > [!question] Explain OEM vs ODM in one breath, with the car metaphor.
@@ -135,6 +174,14 @@ Notice the two scales in one picture: **inside the NVL72** the 72 GPUs are one m
 > [!question] DGX vs HGX — what's the difference and why does NVIDIA sell both?
 > **HGX** is a partner-oriented server platform/baseboard; **DGX** is NVIDIA's branded turnkey platform. They offer different integration, channel, and support choices. “Capture the whole margin” is too simplistic because even DGX systems contain partner manufacturing and components.
 
+> [!question] Check yourself
+> Cover the answers above and try these cold:
+> - Which of the three lessons is the _spine_, and why are the other two "consequences"?
+> - Give the OEM vs ODM split in one breath using the car metaphor — and say which buyer picks which, and why.
+> - An NVL72 is ~120–142kW. Name the two walls that creates, and the supplier that shows up at each.
+> - Finish the sentence: "The rack boundary is the ____→____ seam, and what sets it is ____, not networking preference."
+> - Why does a power/cooling limit end up being a _networking-topology_ limit?
+
 ## Primary sources
 
 - [NVIDIA FY2026 Form 10-K](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm) — platform strategy, partner channel, and transition toward full-scale data-center solutions.
@@ -145,3 +192,7 @@ Notice the two scales in one picture: **inside the NVL72** the 72 GPUs are one m
 ## Related
 
 [[B1 - How a Chip Gets Built]] · [[B3 - The Players and the Supply-Chain Map]] · [[D3 - Power and Cooling as Network Constraints]] · [[C1 - The Fabric Map]] · [[Networking Diagnostics Glossary]] · [[Diagrams & Visual Maps]] · [[00 - Networking Diagnostics MOC]]
+
+---
+
+**← Previous:** [[B1 - How a Chip Gets Built|B1]] · **Next:** [[B3 - The Players and the Supply-Chain Map|B3]] →

@@ -12,7 +12,17 @@ last_validated: 2026-08-20
 
 # E1 · Business Familiarity Capstone
 
+> [!abstract] TL;DR
+> This is the capstone self-test for the whole course: five deliverables — a 15-minute walkthrough, draw-the-ecosystem, twelve board questions, a diagnostic-case-as-business-case, and a scorecard refresh — plus a rubric.
+> Do it **closed-book first**. The deliverables _are_ the test; only open the notes afterward, to repair the specific gaps they expose.
+
+**Where you are:** Finish · 22 of 22 — **Prerequisites:** all of B + C + D (esp. [[B7 - Strategy Risks and Scorecard|B7]], [[B0 - NVIDIA Business in One Page|B0]], [[D2 - CUDA to Fabric - A Training Step on the Wire|D2]]) — **Next:** _(end — loop back to [[B0 - NVIDIA Business in One Page|B0]])_
+
 _This is the endpoint. Do it closed-book first; use the notes only to repair gaps._ Part of [[00 - Networking Diagnostics MOC]].
+
+## How to use this
+
+Run all five deliverables **closed-book** in one sitting — say the answers aloud, draw the map on blank paper, write the scorecard from memory. Only when you finish do you go **open-book**, returning to the notes below to fill the exact gaps you hit. Re-test a week later; recognition is not recall.
 
 > [!success] Definition of done
 > You are familiar with NVIDIA's business when you can explain the company from workload → system → ecosystem → economics → risks, answer follow-ups without hiding behind acronyms, and identify which facts are time-sensitive.
@@ -110,7 +120,16 @@ Open the latest NVIDIA 10-Q or 10-K and update a private copy of this table:
 
 Do not mark this chapter done until you reach **Familiar** without notes. Re-test a week later; recognition is not recall.
 
-## If you find a gap
+## How this connects
+
+This is the map back into the course. When a deliverable stalls, the gap tells you which note to reopen — that is the whole point of doing it closed-book first.
+
+Each deliverable is a synthesis of specific notes. If one felt shaky:
+
+- **Deliverable 2 — draw the ecosystem** reuses the shape from [[B3 - The Players and the Supply-Chain Map|B3]] and [[00 - Big Picture - The AI Networking Ecosystem|Big Picture]].
+- **Deliverable 4 — the diagnostic case** reuses the ordered isolation plan from [[D2 - CUDA to Fabric - A Training Step on the Wire|D2]].
+
+And the gap-to-note table:
 
 | Gap                           | Return to                                                                                                                     |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -127,3 +146,7 @@ Do not mark this chapter done until you reach **Familiar** without notes. Re-tes
 When you can complete the deliverables, you can fairly say:
 
 > “I understand how NVIDIA turns accelerated workloads into a full-stack platform business, how the ecosystem delivers it, why networking and software matter to the economics, and which competitive, supply, deployment, and regulatory signals could change the story.”
+
+---
+
+**← Previous:** [[C8 - Positioning|C8]] · **Next:** _(you're done — revisit [[B0 - NVIDIA Business in One Page|B0]])_

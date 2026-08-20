@@ -472,6 +472,103 @@ flowchart TD
 
 **Say it:** The **subnet manager** is a control-plane reconcile loop — **discovery sweep → LID assignment → LFT programming → SA path-records → steady state**, with a **light sweep** on every port change. Two SMs are elected **master/standby** by **priority + GUID** to avoid split-brain. This is Kubernetes control plane + service discovery, in silicon. See [[C2 - Data Movement and RDMA]].
 
+## 24. B-cluster — business relation map
+
+How the business notes depend on each other (not the same as reading order). B0 is the index B1/B2 unpack; B4/B5/B6 are the three threats B7 aggregates. The [[B0 - NVIDIA Business in One Page|B]]-track notes link back here. See also [[Reading Path & Map]].
+
+<div style="overflow-x:auto;">
+
+```mermaid
+flowchart TD
+    B0["B0 · Business One Page"]:::hub
+    B1["B1 · Chip Built"]:::b
+    B2["B2 · Rack to Cluster"]:::b
+    B3["B3 · Supply Chain"]:::b
+    B4["B4 · Protocol War"]:::b
+    B5["B5 · Customers"]:::b
+    B6["B6 · CUDA Moat"]:::b
+    B7["B7 · Risks & Scorecard"]:::hub
+    B0 -->|unpacks supply box| B1
+    B0 -->|unpacks systems box| B2
+    B1 -->|supplies upstream half of| B3
+    B2 -->|supplies channel half of| B3
+    B4 -->|customers weaponize open standards| B5
+    B5 -->|is why moat must exceed a matmul| B6
+    B4 -->|open-networking risk| B7
+    B5 -->|custom-silicon + concentration risk| B7
+    B6 -->|moat-erosion risk| B7
+    classDef hub fill:#76b900,color:#fff,stroke:#4a7500
+    classDef b fill:#2b6cb0,color:#fff,stroke:#1a4a80
+```
+
+</div>
+
+**Say it:** B0 is the one-page index; B1 (supply box) and B2 (systems box) each unpack one half of the B3 supply-chain map. The moat (B6) is what an open-standards attack (B4) and customer-owned silicon (B5) are measured against — and all three feed B7's risk register and scorecard. See [[B7 - Strategy Risks and Scorecard]].
+
+## 25. C-cluster — technical relation map
+
+The descent through the technical track: verbs → congestion → physics, read through Linux, built in Python, fused into the toolchain, sold as the job. The C-track notes link back here. See also [[Reading Path & Map]].
+
+<div style="overflow-x:auto;">
+
+```mermaid
+flowchart TD
+    C1["C1 · Fabric Map"]:::c
+    C2["C2 · RDMA"]:::c
+    C3["C3 · Under Load"]:::c
+    C4["C4 · Physical Layer"]:::c
+    C5["C5 · Linux Surface"]:::c
+    C6["C6 · Python"]:::c
+    C7["C7 · Toolchain"]:::hub
+    C8["C8 · Positioning"]:::role
+    C1 -->|scale-out moves data by| C2
+    C2 -->|transport under load| C3
+    C3 -->|leading indicator = pre-FEC BER| C4
+    C2 -->|read / registered via| C5
+    C4 -->|counters read via| C5
+    C5 -->|seam where tool sits| C6
+    C3 -->|transport-plane counters| C7
+    C4 -->|PHY / DDM-plane counters| C7
+    C6 -->|language that builds| C7
+    C7 -->|is the job you pitch| C8
+    classDef c fill:#2b6cb0,color:#fff,stroke:#1a4a80
+    classDef hub fill:#76b900,color:#fff,stroke:#4a7500
+    classDef role fill:#d69e2e,color:#fff,stroke:#a06d1a
+```
+
+</div>
+
+**Say it:** C1 orients; C2→C3→C4 descend from verbs to congestion to physics. C5 is the OS surface every counter is read through, C6 is the language tools are written in, and C7 fuses the transport-plane and PHY/DDM-plane counters into the job you pitch in C8. See [[C7 - The Actual Toolchain]].
+
+## 26. D-cluster — deep-dive relation map
+
+The deep dives interleave with the C-track rather than sitting after it: D1 supplies the topology C3 routes over, D2 threads the whole path, D3 constrains C1/C4/D2. The D-track notes link back here. See also [[Reading Path & Map]].
+
+<div style="overflow-x:auto;">
+
+```mermaid
+flowchart TD
+    C1["C1 · Fabric Map"]:::c
+    C3["C3 · Under Load"]:::c
+    C4["C4 · Physical Layer"]:::c
+    D1["D1 · Topology"]:::d
+    D2["D2 · Step on the Wire"]:::d
+    D3["D3 · Power & Cooling"]:::d
+    C1 -->|three scales wired into| D1
+    D1 -->|provides the map C3 routes over| C3
+    D1 -->|rails carry the collective in| D2
+    D2 -->|integrates congestion + collectives| C3
+    D3 -->|caps NVLink-domain size| C1
+    D3 -->|thermal drives optics failure signature| C4
+    D3 -->|throttled rank = step-1 stall| D2
+    classDef c fill:#2b6cb0,color:#fff,stroke:#1a4a80
+    classDef d fill:#805ad5,color:#fff,stroke:#553c9a
+```
+
+</div>
+
+**Say it:** D1 names the topology C3's pathologies play out on; D2 threads C2+C3+C4+D1 into one training-step trace; D3 caps C1's NVLink-domain size, drives C4's thermal optics failure signature, and stalls a throttled rank in D2. See [[D2 - CUDA to Fabric - A Training Step on the Wire]].
+
 ## Related
 
-[[00 - Networking Diagnostics MOC]] · [[Networking Diagnostics Glossary]] · [[Study Guidelines & Roadmap]]
+[[Reading Path & Map]] · [[00 - Networking Diagnostics MOC]] · [[Networking Diagnostics Glossary]] · [[Study Guidelines & Roadmap]]

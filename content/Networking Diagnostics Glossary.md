@@ -44,6 +44,7 @@ The dictionary. Every acronym in the prep map, defined for fast recall. Part of 
 | **NCCL**                         | NVIDIA Collective Communications Library — implements AllReduce etc. over the fabric; the layer frameworks call                                                                   |
 | **libibverbs**                   | The userspace "verbs" API to program RDMA hardware directly                                                                                                                       |
 | **rshim**                        | Host↔BlueField management channel (out-of-band access to the DPU)                                                                                                                |
+| **SR-IOV**                       | Single-Root I/O Virtualization — one physical NIC presents many virtual functions (VFs) so VMs/containers get direct RDMA-capable devices                                       |
 
 ## RDMA & verbs (see [[C2 - Data Movement and RDMA]])
 
@@ -115,6 +116,8 @@ The dictionary. Every acronym in the prep map, defined for fast recall. Part of 
 | **AER**                      | Advanced Error Reporting — PCIe's error logging (correctable/uncorrectable/fatal)          |
 | **ASPM**                     | Active State Power Management — PCIe link power saving; can _hurt_ latency/bandwidth       |
 | **Relaxed ordering**         | PCIe TLP hint allowing reordering for throughput                                           |
+| **ACS (Access Control Services)** | PCIe feature that forces peer-to-peer traffic up to the root complex; left on, it silently breaks GPUDirect P2P and tanks bandwidth |
+| **CDR (Clock & Data Recovery)** | Receiver circuit that recovers the clock from the data stream; a marginal CDR shows as a closing eye / rising errors before link-down |
 | **SerDes**                   | Serializer/Deserializer — the analog engine turning bits into line signals                 |
 | **NRZ**                      | Non-Return-to-Zero — 2-level signaling, 1 bit/symbol                                       |
 | **PAM4**                     | Pulse Amplitude Modulation 4-level — 2 bits/symbol; doubles rate but shrinks eye/margin    |
@@ -148,6 +151,8 @@ The dictionary. Every acronym in the prep map, defined for fast recall. Part of 
 | **dmesg**                    | Kernel ring buffer — driver/hardware messages                                     |
 | **/proc/interrupts**         | Per-CPU interrupt counts (check IRQ balancing)                                    |
 | **NUMA**                     | Non-Uniform Memory Access — memory closer to one socket than another              |
+| **UPI / QPI**                | Ultra Path Interconnect / (older) QuickPath Interconnect — the inter-socket CPU link a cross-NUMA transfer crosses |
+| **IOMMU**                    | I/O Memory Management Unit — translates/guards device DMA addresses; the mechanism behind vfio and DMA isolation  |
 | **numactl / lstopo**         | Pin to NUMA nodes / visualize machine topology (hwloc)                            |
 | **IRQ affinity / RSS**       | Which CPU handles an interrupt / Receive Side Scaling spreads flows across queues |
 | **Interrupt coalescing**     | Batch interrupts to cut CPU cost (adds latency)                                   |
@@ -165,6 +170,7 @@ The dictionary. Every acronym in the prep map, defined for fast recall. Part of 
 | Term                                  | Definition                                                                                           |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | **ctypes / cffi / pybind11 / Cython** | Python↔C bridges (FFI); tradeoffs in speed, ergonomics, build complexity                            |
+| **FFI**                               | Foreign Function Interface — calling native (C) code from Python; each crossing has real per-call overhead |
 | **struct**                            | Pack/unpack binary ↔ Python types; handles endianness                                               |
 | **memoryview**                        | Zero-copy view into a buffer                                                                         |
 | **GIL**                               | Global Interpreter Lock — one thread runs Python bytecode at a time; released during I/O and C calls |
@@ -184,6 +190,7 @@ The dictionary. Every acronym in the prep map, defined for fast recall. Part of 
 | **mlxcables / mlxdump** | Cable/transceiver info / register dumps                                     |
 | **ibdiagnet**           | Full-fabric IB health scan (topology, errors, credit loops)                 |
 | **ibnetdiscover**       | Enumerate the IB topology                                                   |
+| **UFM**                 | NVIDIA Unified Fabric Manager — fabric-wide IB management, telemetry, and health monitoring |
 | **ibstat / ibstatus**   | Local HCA port state (LID, rate, state)                                     |
 | **perfquery**           | Read IB port performance/error counters                                     |
 | **perftest**            | Microbenchmarks: `ib_write_bw`, `ib_write_lat`, `ib_read_lat`, `ib_send_bw` |
@@ -283,6 +290,7 @@ The dictionary. Every acronym in the prep map, defined for fast recall. Part of 
 | **PUE**                             | Power Usage Effectiveness — total facility power / IT power | The datacenter efficiency metric; ~1.0 is ideal                                                                |
 | **DLC (direct liquid cooling)**     | Coolant delivered to cold plates on high-power components   | Enables current 100kW-class AI racks; megawatt figures usually describe multi-rack power domains or facilities |
 | **CDU (coolant distribution unit)** | Pumps and heat-exchanges coolant into a rack loop           | The rack-level plumbing node liquid cooling depends on                                                         |
+| **PSU (power supply unit)**         | Converts facility AC to the DC rails the rack's components draw | A power cap or a sagging rail shows up as throttling before any "network" symptom                             |
 
 ## RDMA control plane — extended (see [[C2 - Data Movement and RDMA]])
 
@@ -291,6 +299,7 @@ The dictionary. Every acronym in the prep map, defined for fast recall. Part of 
 | **SRQ (Shared Receive Queue)**    | One RECV queue shared across many QPs   | Cuts memory as connection counts scale to thousands |
 | **SA (Subnet Administration)**    | The SM's query service for path records | What an endpoint asks for a path before it connects |
 | **SMA (Subnet Management Agent)** | The per-port agent the SM talks to      | How the SM programs each switch/HCA during a sweep  |
+| **PMA (Performance Management Agent)** | The per-port agent serving performance/error counters | What `perfquery` reads to pull port counters over the fabric |
 
 ## Congestion & collectives — extended (see [[C3 - Fabric Behavior Under Load]])
 
